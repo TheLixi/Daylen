@@ -1,0 +1,89 @@
+/**
+ * End-to-end smoke test (Playwright, mobile viewport).
+ *   npm run build && npm run preview   # in one terminal
+ *   npm run test:e2e                   # in another
+ * Requires the `playwright` package (npm i -D playwright && npx playwright install chromium).
+ */
+const { chromium, devices } = require('playwright');
+const BASE = process.env.BASE_URL || 'http://localhost:4173';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const assert = (cond, msg) => {
+  if (!cond) throw new Error('Assertion failed: ' + msg);
+  console.log('  ✓ ' + msg);
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'tr-TR' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  const dialog = () => page.getByRole('dialog');
+
+  await page.goto(BASE + '/app/');
+  await sleep(2600);
+  await page.getByRole('button', { name: 'Başlayalım' }).click();
+  await page.getByPlaceholder('Sana nasıl hitap edelim?').fill('Test');
+  await page.getByRole('button', { name: 'Atla' }).click();
+  await sleep(1200);
+  assert(await page.getByText('Test!').count(), 'onboarding completes and greets by name');
+
+  await page.getByRole('button', { name: 'Hızlı ekle' }).first().click();
+  await page.getByRole('menuitem', { name: 'Görev' }).click();
+  await page.getByPlaceholder('Ne yapılması gerekiyor?').fill('Smoke görevi');
+  await dialog().getByRole('button', { name: 'Yüksek', exact: true }).click();
+  await page.getByLabel('Başlangıç').fill('09:00');
+  await page.getByLabel('Bitiş').fill('10:00');
+  await dialog().getByRole('button', { name: 'Kaydet' }).click();
+  await sleep(600);
+
+  await page.getByRole('button', { name: 'Hızlı ekle' }).first().click();
+  await page.getByRole('menuitem', { name: 'Alışkanlık' }).click();
+  await page.getByPlaceholder('ör. 10 dakika yürüyüş').fill('Su iç');
+  await dialog().getByRole('button', { name: 'Kaydet' }).click();
+  await sleep(600);
+
+  await page.goto(BASE + '/app/tasks');
+  await sleep(3200);
+  await page.getByRole('checkbox', { name: 'Smoke görevi' }).click();
+  await sleep(600);
+  assert((await page.getByRole('checkbox', { name: 'Smoke görevi' }).getAttribute('aria-checked')) === 'true', 'task can be completed');
+
+  await page.goto(BASE + '/app/habits');
+  await sleep(3200);
+  await page.getByRole('button', { name: 'Su iç' }).last().click();
+  await sleep(400);
+  assert(await page.getByText('1/1').count(), 'habit check-in updates progress');
+
+  await page.reload();
+  await sleep(3200);
+  const counts = await page.evaluate(
+    () =>
+      new Promise((res) => {
+        const r = indexedDB.open('daylen');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['tasks', 'habits'], 'readonly');
+          const out = {};
+          let n = 0;
+          for (const s of ['tasks', 'habits'])
+            tx.objectStore(s).count().onsuccess = (e) => {
+              out[s] = e.target.result;
+              if (++n === 2) res(out);
+            };
+        };
+      }),
+  );
+  assert(counts.tasks === 1 && counts.habits === 1, 'data survives a reload (IndexedDB)');
+
+  await page.goto(BASE + '/app/planner');
+  await sleep(3200);
+  assert(await page.getByRole('button', { name: /Smoke görevi/ }).count(), 'time-blocked task appears on the planner');
+
+  assert(errors.length === 0, 'no runtime errors (' + errors.join(' | ') + ')');
+  await browser.close();
+  console.log('E2E smoke passed');
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

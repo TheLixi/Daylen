@@ -1,0 +1,8 @@
+{
+  "appId": "com.lixidevelopment.daylen",
+  "appName": "Daylen",
+  "webDir": "dist-native",
+  "backgroundColor": "#06080D",
+  "ios": { "contentInset": "never", "backgroundColor": "#06080D" },
+  "android": { "backgroundColor": "#06080D" }
+}

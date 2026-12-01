@@ -1,0 +1,222 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { AlertTriangle, Check } from 'lucide-react';
+import type { Category } from '@/data/types';
+import { useStore } from '@/store/useStore';
+import { toast, useUI } from '@/store/useUI';
+import { useT } from '@/i18n';
+import { layoutTimeline, type TimelineItem } from '@/lib/stats';
+import { minutesToTime } from '@/lib/date';
+import { useNow } from '@/lib/hooks';
+import { haptic } from '@/lib/device';
+import { cn } from '@/lib/cn';
+
+const HOUR = 64;
+const GUTTER = 52;
+const SNAP = 15;
+
+interface DragState {
+  id: string;
+  kind: TimelineItem['kind'];
+  pointerId: number;
+  originY: number;
+  originStart: number;
+  duration: number;
+  start: number;
+  active: boolean;
+}
+
+export function DayTimeline({ date, items, categories }: { date: string; items: TimelineItem[]; categories: Category[] }) {
+  const t = useT();
+  const { date: todayDate, minutes } = useNow(30_000);
+  const openSheet = useUI((s) => s.openSheet);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const dragRef = useRef<DragState | null>(null);
+  const holdTimer = useRef<number | undefined>(undefined);
+  const justDragged = useRef(false);
+  dragRef.current = drag;
+
+  const laid = useMemo(() => layoutTimeline(items), [items]);
+  const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+  const isToday = date === todayDate;
+
+  // Scroll so the current time (or the first item / 07:00) is in view.
+  useEffect(() => {
+    const scroller = containerRef.current;
+    if (!scroller) return;
+    const first = items[0]?.start;
+    const target = isToday ? minutes - 90 : first !== undefined ? first - 60 : 7 * 60;
+    const top = scroller.getBoundingClientRect().top + window.scrollY + (Math.max(0, target) / 60) * HOUR - 140;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
+
+  // Block page scroll on touch while dragging (needs a non-passive listener).
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onTouchMove = (e: TouchEvent) => {
+      if (dragRef.current?.active) e.preventDefault();
+    };
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => el.removeEventListener('touchmove', onTouchMove);
+  }, []);
+
+  const commit = (d: DragState) => {
+    if (d.start === d.originStart) return;
+    const start = minutesToTime(d.start);
+    const end = minutesToTime(Math.min(24 * 60 - 1, d.start + d.duration));
+    const st = useStore.getState();
+    if (d.kind === 'event') st.updateEvent(d.id, { start, end });
+    else st.updateTask(d.id, { startTime: start, endTime: end });
+    toast(t('planner.moved', { t: start }));
+  };
+
+  const onItemPointerDown = (e: React.PointerEvent, item: TimelineItem) => {
+    const base: DragState = {
+      id: item.id,
+      kind: item.kind,
+      pointerId: e.pointerId,
+      originY: e.clientY,
+      originStart: item.start,
+      duration: item.end - item.start,
+      start: item.start,
+      active: false,
+    };
+    setDrag(base);
+    const target = e.currentTarget as HTMLElement;
+    if (e.pointerType !== 'mouse') {
+      holdTimer.current = window.setTimeout(() => {
+        haptic(15);
+        setDrag((d) => (d ? { ...d, active: true } : d));
+        try {
+          target.setPointerCapture(base.pointerId);
+        } catch {
+          /* ignore */
+        }
+      }, 320);
+    }
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d || e.pointerId !== d.pointerId) return;
+    const dy = e.clientY - d.originY;
+    if (!d.active) {
+      if (e.pointerType === 'mouse' && Math.abs(dy) > 4) {
+        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+        setDrag({ ...d, active: true });
+      } else if (e.pointerType !== 'mouse' && Math.abs(dy) > 8) {
+        window.clearTimeout(holdTimer.current);
+        setDrag(null);
+      }
+      return;
+    }
+    const raw = d.originStart + (dy / HOUR) * 60;
+    const snapped = Math.max(0, Math.min(24 * 60 - d.duration, Math.round(raw / SNAP) * SNAP));
+    if (snapped !== d.start) setDrag({ ...d, start: snapped });
+  };
+
+  const onPointerUp = () => {
+    window.clearTimeout(holdTimer.current);
+    const d = dragRef.current;
+    if (d?.active) {
+      justDragged.current = true;
+      commit(d);
+      window.setTimeout(() => (justDragged.current = false), 50);
+    }
+    setDrag(null);
+  };
+
+  const onGridClick = (e: React.MouseEvent) => {
+    if (justDragged.current) return;
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const startMin = Math.max(0, Math.min(23 * 60, Math.floor(((y / HOUR) * 60) / 30) * 30));
+    openSheet({ type: 'event', defaults: { date, start: minutesToTime(startMin), end: minutesToTime(startMin + 60) } });
+  };
+
+  return (
+    <div ref={containerRef} className="relative select-none" style={{ height: 24 * HOUR }} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+      {/* hour grid */}
+      {Array.from({ length: 24 }).map((_, h) => (
+        <div key={h} className="absolute left-0 right-0 flex" style={{ top: h * HOUR, height: HOUR }}>
+          <span className="w-[52px] shrink-0 -translate-y-2 pr-3 text-right text-[11px] tabular-nums text-muted">{h === 0 ? '' : `${String(h).padStart(2, '0')}:00`}</span>
+          <span className="flex-1 border-t border-line/60" />
+        </div>
+      ))}
+      <div className="absolute inset-y-0 right-0 cursor-copy" style={{ left: GUTTER }} onClick={onGridClick} aria-hidden />
+
+      {/* now line */}
+      {isToday && (
+        <motion.div
+          className="pointer-events-none absolute right-0 z-20 flex items-center"
+          style={{ left: GUTTER - 6, top: (minutes / 60) * HOUR }}
+          initial={{ opacity: 0, scaleX: 0 }}
+          animate={{ opacity: 1, scaleX: 1 }}
+          transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+        >
+          <span className="pulse-dot h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-neon" />
+          <span className="h-[2px] flex-1 -translate-y-1/2 bg-gradient-to-r from-neon via-neon to-neon/10 shadow-[0_0_12px_rgba(0,200,255,0.9)]" />
+          <span className="absolute -top-[19px] left-3 rounded-full bg-neon px-1.5 py-px text-[10px] font-semibold tabular-nums text-[#021018]">{minutesToTime(minutes)}</span>
+        </motion.div>
+      )}
+
+      {/* items */}
+      {laid.map((item) => {
+        const dragging = drag?.id === item.id && drag.active;
+        const start = dragging ? drag.start : item.start;
+        const end = start + (item.end - item.start);
+        const height = Math.max(30, ((end - start) / 60) * HOUR - 4);
+        const c = item.categoryId ? catById.get(item.categoryId) : undefined;
+        const color = c?.color ?? (item.kind === 'task' ? '#67E8F9' : '#00C8FF');
+        const widthPct = 100 / item.columns;
+        const compact = height < 52;
+        return (
+          <motion.button
+            key={item.id}
+            layout={!dragging}
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0, scale: dragging ? 1.02 : 1 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            onPointerDown={(e) => onItemPointerDown(e, item)}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (justDragged.current) return;
+              openSheet({ type: item.kind, id: item.id });
+            }}
+            className={cn(
+              'absolute z-10 flex overflow-hidden rounded-[14px] border text-left transition-shadow',
+              dragging ? 'z-30 border-neon/50 shadow-[0_20px_50px_-10px_rgba(0,160,255,0.55)]' : 'border-line',
+              item.done && 'opacity-55',
+            )}
+            style={{
+              top: (start / 60) * HOUR + 2,
+              height,
+              left: `calc(${GUTTER + 6}px + (100% - ${GUTTER + 10}px) * ${(item.column * widthPct) / 100})`,
+              width: `calc((100% - ${GUTTER + 10}px) * ${widthPct / 100} - 4px)`,
+              background: `linear-gradient(180deg, color-mix(in srgb, ${color} 9%, var(--card)), var(--card))`,
+              touchAction: dragging ? 'none' : 'pan-y',
+            }}
+          >
+            <span className="my-2 ml-2 w-[2px] shrink-0 rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />
+            <span className={cn('min-w-0 flex-1 px-2.5', compact ? 'flex items-center gap-2 py-1' : 'py-2')}>
+              {!compact && (
+                <span className="flex items-center gap-1.5 text-[10.5px] text-muted">
+                  {c?.name ?? (item.kind === 'task' ? t('quick.task') : t('quick.event'))}
+                  {item.conflict && <AlertTriangle size={10} className="text-[#FBBF24]" aria-label={t('planner.conflict')} />}
+                  {item.done && <Check size={11} className="text-neon" />}
+                </span>
+              )}
+              <span className={cn('block truncate font-medium', compact ? 'text-[12.5px]' : 'text-[14px]', item.done && 'line-through')}>{item.title}</span>
+              <span className={cn('block text-[11px] tabular-nums text-muted', compact && 'shrink-0')}>
+                {minutesToTime(start)} – {minutesToTime(end)}
+              </span>
+            </span>
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}
