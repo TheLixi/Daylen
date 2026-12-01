@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /app/
+Disallow: /app-shell
 
 Sitemap: https://daylen.app/sitemap.xml

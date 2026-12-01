@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
+import { copyFileSync, existsSync } from 'node:fs';
 
 /**
  * Daylen is a multi-page build:
@@ -37,6 +38,22 @@ function appFallback(): Plugin {
   };
 }
 
+/**
+ * Copies the app shell to /app-shell.html so `_redirects` can rewrite deep links
+ * (/app/planner …) to it. Rewriting to /app/index.html itself is rejected by
+ * Cloudflare as an infinite loop, because that path normalises to /app/.
+ */
+function appShellCopy(outDir: string): Plugin {
+  return {
+    name: 'daylen-app-shell-copy',
+    apply: 'build',
+    closeBundle() {
+      const dir = fileURLToPath(new URL(`./${outDir}/`, import.meta.url));
+      if (existsSync(dir + 'app/index.html')) copyFileSync(dir + 'app/index.html', dir + 'app-shell.html');
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   /**
    * `vite build --mode artifact` produces a self-contained preview of the app
@@ -50,6 +67,7 @@ export default defineConfig(({ mode }) => {
       appFallback(),
       react(),
       tailwindcss(),
+      !artifact && appShellCopy('dist'),
       !artifact &&
         VitePWA({
           registerType: 'prompt',

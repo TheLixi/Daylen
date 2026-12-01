@@ -9,3 +9,4 @@ dist-native
 *.apk
 *.aab
 dist-artifact
+.wrangler
