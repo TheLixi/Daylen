@@ -37,7 +37,11 @@ Proje iki parçadan oluşur:
 
 **Açılış ve onboarding**
 - Animasyonlu splash (logo çizilir, güneş ufuktan doğar).
-- React Three Fiber ile özgün **cam "zaman sarmalı"** (transmission materyali, kromatik sapma, Lightformer stüdyo ışığı, kontrollü bloom, yavaş dönüş, imleç paralaksı).
+- React Three Fiber ile özgün **cam "zaman sarmalı"** (transmission materyali, kromatik sapma, Lightformer stüdyo ışığı, post-processing'siz hafif parıltı, yavaş dönüş, imleç paralaksı).
+- Performans: telefonlarda three.js'in yerleşik transmission malzemesi (yarım çözünürlüklü kırılma tamponu), masaüstünde
+  drei MeshTransmissionMaterial; piksel yoğunluğu PerformanceMonitor ile kare hızına göre düşer, yetmezse hafif malzemeye
+  geçilir. Sahne giriş animasyonlarından sonra yüklenir ve ilk kareler çizilince belirerek gelir (yükleme sırasında
+  yalnızca yumuşak bir ışık görünür). QA için `?gl=high|low` ve `?glass=full|lite` parametreleri.
 - Düşük performanslı cihazlar, yazılım GPU'su, veri tasarrufu modu ve "azaltılmış hareket" için hafif **SVG/CSS cam alternatifi**.
 - 5 adımlı, atlanabilir onboarding: ad, kullanım amacı (dashboard kart düzenini belirler), tema + dil, hazır ekranı; yedek dosyasından geri yükleme.
 
@@ -112,7 +116,7 @@ Proje iki parçadan oluşur:
 | UI              | React 19, TypeScript, Vite 8 (multi-page: landing + app) |
 | Stil            | Tailwind CSS 4 (CSS değişkenli tasarım token'ları, açık/koyu tema) |
 | Animasyon       | Motion (`motion/react`) |
-| 3D              | Three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing |
+| 3D              | Three.js, @react-three/fiber, @react-three/drei |
 | Durum           | Zustand |
 | Depolama        | IndexedDB (`idb`) |
 | Grafikler       | Recharts |

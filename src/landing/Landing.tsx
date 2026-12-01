@@ -151,7 +151,7 @@ function Hero({ c }: { c: Copy }) {
 
         <motion.div style={{ y, scale, opacity }} className="relative order-1 h-[46svh] lg:order-2 lg:h-[78svh]">
           <motion.div initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
-            <GlassHero className="h-full w-full" reducedOverride={false} />
+            <GlassHero className="h-full w-full" reducedOverride={false} delay={1000} />
           </motion.div>
         </motion.div>
       </div>

@@ -86,7 +86,7 @@ export function Onboarding() {
         animate={step === 0 ? { y: 0, scale: 1, opacity: 1 } : { y: '-14%', scale: 0.62, opacity: 0.75 }}
         transition={{ type: 'spring', stiffness: 90, damping: 20 }}
       >
-        <GlassHero className="h-full w-full" />
+        <GlassHero className="h-full w-full" delay={450} />
       </motion.div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-end px-6 pb-[max(24px,env(safe-area-inset-bottom))]">

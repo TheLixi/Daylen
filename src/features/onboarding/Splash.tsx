@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { useReducedMotionPref } from '@/lib/hooks';
+import { preloadGlassScene } from '@/three/GlassHero';
+import { useStore } from '@/store/useStore';
 
 /**
  * Animated splash: the orbit "D" draws itself, the sun rises over the horizon,
@@ -9,6 +11,12 @@ import { useReducedMotionPref } from '@/lib/hooks';
 export function Splash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   const reduced = useReducedMotionPref();
   const [played, setPlayed] = useState(false);
+  const onboarded = useStore((s) => s.settings.onboarded);
+  const status = useStore((s) => s.status);
+  // The onboarding opens on the 3D coil: fetch its chunk while the splash plays.
+  useEffect(() => {
+    if (status === 'ready' && !onboarded && !reduced) preloadGlassScene();
+  }, [status, onboarded, reduced]);
   useEffect(() => {
     const id = window.setTimeout(() => setPlayed(true), reduced ? 250 : 1500);
     return () => window.clearTimeout(id);
