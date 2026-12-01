@@ -389,6 +389,8 @@ export const tr = {
   'profile.localFirst': 'Local-first · Çevrim dışı çalışır',
   'profile.dashboard': 'Dashboard kartları',
   'profile.install': 'Uygulamayı yükle',
+  'profile.iosInstallTitle': 'iPhone’a uygulama olarak ekle',
+  'profile.iosInstallSteps': 'Safari’de alttaki Paylaş düğmesine dokun → “Ana Ekrana Ekle” → “Web Uygulaması Olarak Aç” açık kalsın → Ekle.',
   'profile.installHint': 'Daylen’ı ana ekranına ekle',
   'profile.replayOnboarding': 'Tanıtımı yeniden göster',
   'profile.importError.invalid_format': 'Dosya biçimi geçersiz',

@@ -29,6 +29,15 @@ export function detectPerfTier(reducedMotion: boolean): PerfTier {
   return 'high';
 }
 
+/** iPhone/iPad Safari that is not already running as an installed web app. */
+export function canAddToHomeScreenIOS(): boolean {
+  if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const native = 'Capacitor' in window;
+  return ios && !standalone && !native && window.self === window.top;
+}
+
 export function isMac(): boolean {
   return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { Bell, Database, Download, Globe, HardDrive, Info, Monitor, Moon, Palette, Plus, RefreshCw, RotateCcw, Smartphone, Sparkles, Sun, Tag, Trash2, Upload, X } from 'lucide-react';
+import { Bell, Database, Share, Download, Globe, HardDrive, Info, Monitor, Moon, Palette, Plus, RefreshCw, RotateCcw, Smartphone, Sparkles, Sun, Tag, Trash2, Upload, X } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import { confirmAction, toast } from '@/store/useUI';
 import { useLocale, useT } from '@/i18n';
@@ -15,6 +15,7 @@ import { createLocalBackup, flush } from '@/store/persist';
 import { useInstall } from '@/app/effects';
 import { focusSecondsBetween } from '@/lib/stats';
 import { formatDuration } from '@/lib/date';
+import { canAddToHomeScreenIOS } from '@/lib/device';
 import { cn } from '@/lib/cn';
 import { Avatar } from './Avatar';
 import { exportJSON, importBackupFile, restoreLocalBackup } from './backup';
@@ -258,6 +259,17 @@ export default function ProfilePage() {
                   useInstall.setState({ prompt: null });
                 }}
               />
+            )}
+            {canAddToHomeScreenIOS() && (
+              <div className="flex items-start gap-3 rounded-2xl border border-neon/30 bg-neon/5 p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neon/12 text-neon">
+                  <Share size={16} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[14px]">{t('profile.iosInstallTitle')}</span>
+                  <span className="block text-[12px] leading-relaxed text-muted">{t('profile.iosInstallSteps')}</span>
+                </span>
+              </div>
             )}
             <ActionRow icon={<RefreshCw size={16} />} label={t('profile.replayOnboarding')} onClick={() => update({ onboarded: false })} />
           </Section>

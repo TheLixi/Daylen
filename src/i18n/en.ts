@@ -391,6 +391,8 @@ export const en: Record<TranslationKey, string> = {
   'profile.localFirst': 'Local-first · Works offline',
   'profile.dashboard': 'Dashboard cards',
   'profile.install': 'Install app',
+  'profile.iosInstallTitle': 'Add to your iPhone as an app',
+  'profile.iosInstallSteps': 'In Safari tap the Share button → “Add to Home Screen” → keep “Open as Web App” on → Add.',
   'profile.installHint': 'Add Daylen to your home screen',
   'profile.replayOnboarding': 'Replay onboarding',
   'profile.importError.invalid_format': 'Invalid file format',
