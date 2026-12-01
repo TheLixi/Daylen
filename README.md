@@ -57,6 +57,13 @@ Proje iki parçadan oluşur:
 - Yatay kaydırılabilir tarih seçici (yaylı seçim hapı), dikey 24 saat zaman çizelgesi.
 - Gerçek zamanı gösteren neon çizgi, boş alana dokunarak etkinlik oluşturma.
 - **Sürükle-bırak taşıma** (fare: sürükle; dokunmatik: basılı tut + sürükle, 15 dk'ya yapışır).
+- **Süre uzatma/kısaltma:** her bloğun alt kenarındaki tutamacı sürükle (dokunmatikte basılı tutmaya gerek yok;
+  en az 15 dk, 15 dk adımlarla). Klavyeyle: tutamaca odaklan, ↑/↓ ile 15'er dakika.
+- **Tekrarlayan etkinlikler:** günlük / haftalık (birden fazla gün seçilebilir) / aylık, "her N" aralığı ve isteğe bağlı
+  bitiş tarihi. Ayın 29–31'ine kurulan aylık seriler kısa aylarda son güne düşer.
+- Bir serinin tek tekrarı açıldığında **"Yalnızca bu" / "Tüm seri"** seçimi: yalnızca bu tekrarı düzenlemek veya silmek
+  onu seriden ayırır (seri o tarihi istisna olarak tutar); geri alınabilir. Bir tekrarı sürükleyerek taşımak ya da
+  süresini değiştirmek de yalnızca o günü etkiler.
 - Çakışan öğeler yan yana sütunlara yerleşir ve uyarı ikonu alır.
 - Gün / Hafta / Ay görünümleri; görev zaman blokları ile etkinlikler tek çizelgede; saatsiz görevler ayrı şeritte.
 
@@ -160,16 +167,20 @@ ikonlar, `_redirects`, `_headers`, `robots.txt`, `sitemap.xml`, `og.png`.
 npm test
 ```
 
-Kapsanan kritik mantık (`src/**/*.test.ts`, 31 test):
+Kapsanan kritik mantık (`src/**/*.test.ts`, 40 test):
 - Tarih yardımcıları (ay/yıl geçişleri, hafta başlangıcı, ay ızgarası)
 - Tekrarlayan görev kuralları (günlük/haftalık/aylık, gecikmeli tamamlama, kısa aylar)
+- Tekrarlayan etkinlik açılımı (`occursOn`: aralık, hafta günleri, ay sonu, bitiş tarihi, istisnalar) ve `nextOccurrence` ile tutarlılığı
+- Şema geçişi v1 → v2 (eski yedeklerdeki etkinliklere tekrar alanları eklenir)
 - Gün görev seçimi, zaman çizelgesi çakışma yerleşimi, alışkanlık oranı ve seri hesabı, hedef ilerlemesi, günün odağı kuralları
 - Markdown ayrıştırıcı (güvensiz bağlantıların elenmesi, kontrol listesi değiştirme)
 - Yedek dosyası doğrulama/şema geçişi ve ayar normalizasyonu
-- Store eylemleri (tekrarlayan görev tamamlama, alışkanlık sayacı, proje silmede görev bağlantısı, kategori silme, geri al)
+- Store eylemleri (tekrarlayan görev tamamlama, alışkanlık sayacı, proje silmede görev bağlantısı, kategori silme, geri al,
+  serinin tek tekrarını ayırma/silme/geri alma)
 
 E2E smoke (gerçek tarayıcı, iPhone 13 görünümü): onboarding, görev oluşturma/tamamlama, alışkanlık işaretleme,
-yeniden yüklemede verinin korunması (IndexedDB), planlayıcıda zaman bloğu, çalışma zamanı hatası olmaması.
+yeniden yüklemede verinin korunması (IndexedDB), planlayıcıda zaman bloğu, günlük tekrarlayan etkinliğin ertesi gün
+görünmesi, dokunmatik süre uzatmanın yalnızca o tekrarı ayırması, çalışma zamanı hatası olmaması.
 
 ```bash
 npm i -D playwright && npx playwright install chromium   # ilk sefer
@@ -268,7 +279,8 @@ Yazmalar sıralı bir kuyrukta yapılır ve sayfa gizlendiğinde flush edilir.
 
 - Veritabanı: IndexedDB `daylen`; her koleksiyon (`tasks`, `events`, `habits`, `goals`, `notes`, `sessions`,
   `categories`) ayrı object store; ayarlar ve şema sürümü `meta` store'unda; yerel yedekler `backups` store'unda.
-- `data/schema.ts` → `SCHEMA_VERSION` ve `migrations` tablosu. Veri yapısı değiştiğinde sürümü artırıp bir
+- `data/schema.ts` → `SCHEMA_VERSION` (şu an **2**) ve `migrations` tablosu. v1 → v2 geçişi etkinliklere
+  `recurrence` ve `exceptions` alanlarını ekler; mevcut kurulumlar ilk açılışta, eski JSON yedekleri içe aktarılırken otomatik yükseltilir. Veri yapısı değiştiğinde sürümü artırıp bir
   migration fonksiyonu ekle; yükleme sırasında ve JSON içe aktarmada otomatik çalışır.
 - İçe aktarma doğrulanır (uygulama kimliği, sürüm, kayıt kimlikleri); hatalı dosyalar anlaşılır bir mesajla reddedilir,
   daha yeni sürüm yedekleri içe alınmaz. İçe aktarma ve geri yüklemeden önce otomatik yerel yedek alınır.
@@ -280,9 +292,11 @@ Dürüst bir liste — bu sürümde **olmayan** ya da kısmi olanlar:
 
 - **Arka plan bildirimleri yok.** Cihaz bildirimleri yalnızca uygulama/sekme açıkken tetiklenir. Kapalıyken push için
   sunucu (Web Push) veya Capacitor Local Notifications gerekir.
-- **Planlayıcı:** öğeler sürükleyerek *taşınır* ama süresi sürükleyerek *uzatılamaz* (süre düzenleme sayfasından değişir).
-  Saatsiz görevleri zaman çizelgesine sürükleyip bırakmak yok. Hafta görünümü saat ızgarası değil, gün kartlarından oluşan bir ajandadır.
-- **Tekrar** yalnızca görevlerde var; etkinlikler tekrarlanmaz.
+- **Planlayıcı:** taşıma ve süre değiştirme yalnızca Gün görünümünde. Saatsiz görevleri zaman çizelgesine sürükleyip
+  bırakmak yok. Hafta görünümü saat ızgarası değil, gün kartlarından oluşan bir ajandadır.
+- **Tekrarlayan etkinlikler:** "bu ve sonraki tekrarlar" seçeneği yok (yalnızca "bu" veya "tüm seri"). Bir seriyi
+  "Tüm seri" ile düzenlemek, önceden ayrılmış tekil tekrarları değiştirmez. Tekrarlayan görevler ise tamamlandıkça bir
+  sonraki görevi oluşturur (seri olarak takvimde önceden gösterilmez).
 - **Bulut senkronizasyonu / hesaplar / yapay zekâ** yok (mimari hazır, entegrasyon yapılmadı). "Günün odağı" kural tabanlıdır.
 - **Dokunsal geri bildirim** Vibration API ile sınırlı (Android Chrome); iOS Safari desteklemez.
 - Liste öğelerinde kaydırarak tamamlama/silme (swipe action) yok; bottom sheet'te aşağı kaydırarak kapatma var.
@@ -301,10 +315,12 @@ Bu teslimatta gerçekten çalıştırılanlar:
 | `npm install` | ✅ başarılı |
 | `npm run typecheck` (TypeScript 7) | ✅ 0 hata |
 | `npm run build` | ✅ başarılı (landing + app + service worker) |
-| `npm test` (Vitest) | ✅ 6 dosya, 31 test geçti |
+| `npm test` (Vitest) | ✅ 6 dosya, 40 test geçti |
 | `npm run test:e2e` (Playwright, Chromium, iPhone 13 görünümü) | ✅ geçti |
 | Çevrim dışı: SW kontrolü + internetsiz `/app/planner` derin bağlantısı | ✅ çalıştı (Chromium) |
 | Planlayıcıda fare ile sürükle-bırak taşıma | ✅ çalıştı (Chromium) |
+| Süre uzatma: fare, dokunmatik (CDP touch olayları) ve klavye (↑/↓) | ✅ çalıştı (Chromium) |
+| Tekrarlayan etkinlik: haftalık seri (Salı+Perşembe), "Yalnızca bu" düzenleme, tek tekrarı silme, ay görünümü işaretleri | ✅ çalıştı (Chromium) |
 | Görsel kontrol: mobil (390px) tüm modüller, masaüstü (1440px) Bugün/Planlayıcı/Hafta, açık tema, landing | ✅ ekran görüntüleriyle incelendi |
 | `npm run build:native` (dist-native üretimi) | ✅ çalıştı |
 

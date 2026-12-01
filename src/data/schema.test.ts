@@ -26,3 +26,18 @@ describe('backup schema', () => {
     expect(s.dashboard.order.length).toBeGreaterThan(0);
   });
 });
+
+describe('schema migrations', () => {
+  it('upgrades v1 backups so events gain recurrence fields', () => {
+    const v1 = {
+      app: 'daylen',
+      schemaVersion: 1,
+      exportedAt: '2026-11-01T00:00:00.000Z',
+      settings: {},
+      data: { events: [{ id: 'e1', title: 'Old', date: '2026-11-02', start: '10:00', end: '11:00' }] },
+    };
+    const parsed = parseBackup(v1);
+    expect(parsed.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(parsed.data.events[0]).toMatchObject({ id: 'e1', recurrence: null, exceptions: [] });
+  });
+});

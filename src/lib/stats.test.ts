@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent, Goal, Habit, Task } from '@/data/types';
-import { goalProgress, habitRate, habitRun, layoutTimeline, tasksForDay, timelineForDay, type TimelineItem } from './stats';
+import { eventOccursOn, goalProgress, habitRate, habitRun, layoutTimeline, tasksForDay, timelineForDay, type TimelineItem } from './stats';
 import { computeDailyFocus } from './focusEngine';
 
 const task = (p: Partial<Task>): Task => ({
@@ -57,9 +57,9 @@ describe('tasksForDay', () => {
 describe('timeline layout', () => {
   it('places overlapping items in separate columns and flags conflicts', () => {
     const items: TimelineItem[] = [
-      { id: 'a', kind: 'event', title: 'A', start: 600, end: 660, categoryId: null, done: false, label: null },
-      { id: 'b', kind: 'event', title: 'B', start: 630, end: 690, categoryId: null, done: false, label: null },
-      { id: 'c', kind: 'event', title: 'C', start: 720, end: 780, categoryId: null, done: false, label: null },
+      { id: 'a', kind: 'event', title: 'A', start: 600, end: 660, categoryId: null, done: false, label: null, recurring: false },
+      { id: 'b', kind: 'event', title: 'B', start: 630, end: 690, categoryId: null, done: false, label: null, recurring: false },
+      { id: 'c', kind: 'event', title: 'C', start: 720, end: 780, categoryId: null, done: false, label: null, recurring: false },
     ];
     const out = layoutTimeline(items);
     const a = out.find((i) => i.id === 'a')!;
@@ -73,7 +73,7 @@ describe('timeline layout', () => {
   });
   it('merges events and time-blocked tasks for a day', () => {
     const events: CalendarEvent[] = [
-      { id: 'e', title: 'Meet', notes: '', date: '2026-12-01', start: '11:00', end: '12:00', categoryId: null, location: '', createdAt: '', updatedAt: '' },
+      { id: 'e', title: 'Meet', notes: '', date: '2026-12-01', start: '11:00', end: '12:00', categoryId: null, location: '', recurrence: null, exceptions: [], createdAt: '', updatedAt: '' },
     ];
     const tasks = [task({ id: 't', dueDate: '2026-12-01', startTime: '09:00', endTime: '10:00' }), task({ dueDate: '2026-12-01' })];
     expect(timelineForDay(tasks, events, '2026-12-01').map((i) => i.id)).toEqual(['t', 'e']);
@@ -135,5 +135,39 @@ describe('daily focus rules', () => {
     expect(f.overdue).toBe(1);
     expect(f.mood).toBe('free');
     expect(computeDailyFocus([], [], [], '2026-12-01', 600).mood).toBe('empty');
+  });
+});
+
+describe('repeating events', () => {
+  const base: CalendarEvent = {
+    id: 'standup',
+    title: 'Standup',
+    notes: '',
+    date: '2026-12-01', // Tuesday
+    start: '09:00',
+    end: '09:15',
+    categoryId: null,
+    location: '',
+    recurrence: { freq: 'weekly', interval: 1, weekdays: [1, 2, 3, 4, 5] },
+    exceptions: ['2026-12-03'],
+    createdAt: '',
+    updatedAt: '',
+  };
+  it('expands weekday series, honouring exceptions and the start date', () => {
+    expect(eventOccursOn(base, '2026-11-30')).toBe(false); // before the series starts
+    expect(eventOccursOn(base, '2026-12-02')).toBe(true);
+    expect(eventOccursOn(base, '2026-12-03')).toBe(false); // exception
+    expect(eventOccursOn(base, '2026-12-05')).toBe(false); // Saturday
+    expect(eventOccursOn(base, '2026-12-07')).toBe(true);
+  });
+  it('stops after the until date', () => {
+    const ev = { ...base, recurrence: { ...base.recurrence!, until: '2026-12-04' } };
+    expect(eventOccursOn(ev, '2026-12-04')).toBe(true);
+    expect(eventOccursOn(ev, '2026-12-07')).toBe(false);
+  });
+  it('marks timeline items as recurring', () => {
+    const items = timelineForDay([], [base], '2026-12-08');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ id: 'standup', recurring: true, start: 540, end: 555 });
   });
 });

@@ -1,6 +1,6 @@
 import type { CalendarEvent, Habit, ISODate, Settings, Task } from '@/data/types';
 import type { TFunction } from '@/i18n';
-import { habitDone, habitsForDay, isOverdue } from './stats';
+import { eventOccursOn, habitDone, habitsForDay, isOverdue } from './stats';
 import { timeToMinutes } from './date';
 
 export interface AppNotification {
@@ -39,11 +39,11 @@ export function deriveNotifications(
     out.push({ id: `due:${task.id}:${date}`, kind: 'due', title: t('notif.dueToday', { t: task.title }), href: '/tasks' });
   }
   for (const ev of events) {
-    if (ev.date !== date) continue;
+    if (!eventOccursOn(ev, date)) continue;
     const start = timeToMinutes(ev.start);
     if (start >= nowMin && start - nowMin <= 120) {
       out.push({
-        id: `event:${ev.id}:${ev.date}:${ev.start}`,
+        id: `event:${ev.id}:${date}:${ev.start}`,
         kind: 'event',
         title: t('notif.eventSoonTitle'),
         body: t('notif.eventSoon', { t: ev.title, time: ev.start }),
@@ -75,7 +75,7 @@ export function dueReminders(
   const out: Array<{ id: string; title: string; body: string }> = [];
   if (n.events) {
     for (const ev of events) {
-      if (ev.date !== date) continue;
+      if (!eventOccursOn(ev, date)) continue;
       const start = timeToMinutes(ev.start);
       if (start - nowMin === 10 || start === nowMin) out.push({ id: `ev:${ev.id}:${start - nowMin}`, title: ev.title, body: `${ev.start} – ${ev.end}` });
     }

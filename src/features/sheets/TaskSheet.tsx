@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, Reorder, motion } from 'motion/react';
 import { Flag, Plus, Trash2, X } from 'lucide-react';
-import type { Recurrence, Subtask, Task } from '@/data/types';
+import type { Subtask, Task } from '@/data/types';
 import { useStore } from '@/store/useStore';
 import { confirmAction, toast } from '@/store/useUI';
 import { useT } from '@/i18n';
 import { Sheet } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { ChipGroup, Field, SegmentedControl } from '@/components/ui/Controls';
-import { addDays, timeToMinutes, today } from '@/lib/date';
+import { addDays, timeToMinutes, today, weekday } from '@/lib/date';
+import { RecurrenceField } from '@/components/ui/RecurrenceField';
 import { uid } from '@/lib/id';
 import { PRIORITIES, PRIORITY_COLOR, parseTags } from '@/features/tasks/meta';
 
 type Draft = Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'completedAt' | 'order' | 'archived'>;
-
-const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 function initialDraft(task: Task | undefined, defaults: Partial<Task> | undefined): Draft {
   if (task) {
@@ -44,7 +43,6 @@ export function TaskSheet({ open, id, defaults, onClose }: { open: boolean; id?:
   const categories = useStore((s) => s.categories);
   const goals = useStore((s) => s.goals);
   const { addTask, updateTask, deleteTask, restore } = useStore.getState();
-  const lang = useStore((s) => s.settings.language);
 
   const [draft, setDraft] = useState<Draft>(() => initialDraft(task, defaults));
   const [tagText, setTagText] = useState('');
@@ -106,8 +104,6 @@ export function TaskSheet({ open, id, defaults, onClose }: { open: boolean; id?:
     setNewSub('');
   };
 
-  const rec = draft.recurrence;
-  const setRec = (r: Recurrence | null) => set('recurrence', r);
   const tom = addDays(today(), 1);
 
   return (
@@ -235,51 +231,7 @@ export function TaskSheet({ open, id, defaults, onClose }: { open: boolean; id?:
         )}
 
         {draft.dueDate && (
-          <Field group label={t('tasks.repeat')}>
-            <div className="flex flex-col gap-2">
-              <ChipGroup
-                value={rec?.freq ?? 'none'}
-                onChange={(v) => setRec(v === 'none' ? null : { freq: v, interval: rec?.interval ?? 1, weekdays: rec?.weekdays })}
-                options={(['none', 'daily', 'weekly', 'monthly'] as const).map((f) => ({ value: f, label: t(`tasks.repeat.${f}`) }))}
-              />
-              {rec && (
-                <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
-                  {t('tasks.repeat.every')}
-                  <input
-                    type="number"
-                    min={1}
-                    max={30}
-                    value={rec.interval}
-                    onChange={(e) => setRec({ ...rec, interval: Math.max(1, Math.min(30, Number(e.target.value) || 1)) })}
-                    className="field !w-16 !py-1 text-center"
-                    aria-label={t('tasks.repeat.every')}
-                  />
-                  {rec.freq === 'weekly' && (
-                    <div className="flex gap-1">
-                      {WEEKDAY_ORDER.map((wd) => {
-                        const label = new Intl.DateTimeFormat(lang, { weekday: 'narrow' }).format(new Date(2024, 0, 7 + wd));
-                        const on = rec.weekdays?.includes(wd) ?? false;
-                        return (
-                          <button
-                            key={wd}
-                            type="button"
-                            data-active={on}
-                            className="chip !h-8 !w-8 !justify-center !p-0"
-                            onClick={() => {
-                              const cur = rec.weekdays ?? [];
-                              setRec({ ...rec, weekdays: on ? cur.filter((x) => x !== wd) : [...cur, wd] });
-                            }}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </Field>
+          <RecurrenceField value={draft.recurrence} onChange={(r) => set('recurrence', r)} anchorWeekday={weekday(draft.dueDate)} />
         )}
 
         <Field group label={t('common.category')}>

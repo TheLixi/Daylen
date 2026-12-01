@@ -169,7 +169,11 @@ export default function TodayPage() {
                 <motion.button
                   key={item.id}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => openSheet({ type: item.kind === 'event' ? 'event' : 'task', id: item.id })}
+                  onClick={() =>
+                    item.kind === 'event'
+                      ? openSheet({ type: 'event', id: item.id, occurrence: item.recurring ? date : undefined })
+                      : openSheet({ type: 'task', id: item.id })
+                  }
                   className={cn(
                     'flex w-full gap-3 p-4 text-left',
                     i === 0

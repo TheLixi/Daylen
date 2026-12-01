@@ -1,18 +1,31 @@
 import { useEffect, useState } from 'react';
-import { Clock, MapPin, Trash2 } from 'lucide-react';
+import { Clock, MapPin, Repeat, Trash2 } from 'lucide-react';
 import type { CalendarEvent } from '@/data/types';
 import { useStore } from '@/store/useStore';
 import { confirmAction, toast } from '@/store/useUI';
 import { useT } from '@/i18n';
 import { Sheet } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
-import { ChipGroup, Field } from '@/components/ui/Controls';
-import { minutesToTime, nowMinutes, timeToMinutes, today } from '@/lib/date';
+import { ChipGroup, Field, SegmentedControl } from '@/components/ui/Controls';
+import { RecurrenceField } from '@/components/ui/RecurrenceField';
+import { minutesToTime, nowMinutes, timeToMinutes, today, weekday } from '@/lib/date';
+import { describeRecurrence } from '@/lib/recurrence';
 
-type Draft = Pick<CalendarEvent, 'title' | 'notes' | 'date' | 'start' | 'end' | 'categoryId' | 'location'>;
+type Draft = Pick<CalendarEvent, 'title' | 'notes' | 'date' | 'start' | 'end' | 'categoryId' | 'location' | 'recurrence'>;
+type Scope = 'this' | 'all';
 
-function initial(ev: CalendarEvent | undefined, defaults?: Partial<CalendarEvent>): Draft {
-  if (ev) return { title: ev.title, notes: ev.notes, date: ev.date, start: ev.start, end: ev.end, categoryId: ev.categoryId, location: ev.location };
+function initial(ev: CalendarEvent | undefined, defaults: Partial<CalendarEvent> | undefined, date: string | undefined): Draft {
+  if (ev)
+    return {
+      title: ev.title,
+      notes: ev.notes,
+      date: date ?? ev.date,
+      start: ev.start,
+      end: ev.end,
+      categoryId: ev.categoryId,
+      location: ev.location,
+      recurrence: ev.recurrence ?? null,
+    };
   const startMin = Math.min(22 * 60, Math.ceil((nowMinutes() + 1) / 30) * 30);
   const start = defaults?.start ?? minutesToTime(startMin);
   return {
@@ -23,24 +36,50 @@ function initial(ev: CalendarEvent | undefined, defaults?: Partial<CalendarEvent
     end: defaults?.end ?? minutesToTime(Math.min(24 * 60 - 1, timeToMinutes(start) + 60)),
     categoryId: null,
     location: '',
+    recurrence: null,
     ...defaults,
   };
 }
 
-export function EventSheet({ open, id, defaults, onClose }: { open: boolean; id?: string; defaults?: Partial<CalendarEvent>; onClose: () => void }) {
+export function EventSheet({
+  open,
+  id,
+  defaults,
+  occurrence,
+  onClose,
+}: {
+  open: boolean;
+  id?: string;
+  defaults?: Partial<CalendarEvent>;
+  occurrence?: string;
+  onClose: () => void;
+}) {
   const t = useT();
+  const lang = useStore((s) => s.settings.language);
   const ev = useStore((s) => (id ? s.events.find((e) => e.id === id) : undefined));
   const categories = useStore((s) => s.categories);
-  const [draft, setDraft] = useState<Draft>(() => initial(ev, defaults));
+  // Scope choice only makes sense when a specific occurrence of a series was opened.
+  const isSeries = !!ev?.recurrence;
+  const canScope = isSeries && !!occurrence;
+  const [scope, setScope] = useState<Scope>('this');
+  const [draft, setDraft] = useState<Draft>(() => initial(ev, defaults, undefined));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setDraft(initial(ev, defaults));
+      const s: Scope = canScope ? 'this' : 'all';
+      setScope(s);
+      setDraft(initial(ev, defaults, s === 'this' ? occurrence : undefined));
       setError(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, id]);
+  }, [open, id, occurrence]);
+
+  const changeScope = (s: Scope) => {
+    setScope(s);
+    // the date field shows the occurrence for "this", the series start for "all"
+    setDraft((d) => ({ ...d, date: s === 'this' && occurrence ? occurrence : (ev?.date ?? d.date), recurrence: ev?.recurrence ?? null }));
+  };
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setDraft((d) => ({ ...d, [k]: v }));
@@ -51,12 +90,18 @@ export function EventSheet({ open, id, defaults, onClose }: { open: boolean; id?
     const title = draft.title.trim();
     if (!title) return setError(t('tasks.titleRequired'));
     if (timeToMinutes(draft.end) <= timeToMinutes(draft.start)) return setError(t('planner.endBeforeStart'));
-    const { addEvent, updateEvent } = useStore.getState();
-    if (ev) {
-      updateEvent(ev.id, { ...draft, title });
+    if (draft.recurrence?.until && draft.recurrence.until < draft.date) return setError(t('planner.untilBeforeStart'));
+    const st = useStore.getState();
+    if (ev && canScope && scope === 'this') {
+      const { recurrence: _r, ...single } = draft;
+      void _r;
+      st.detachOccurrence(ev.id, occurrence!, { ...single, title });
       toast(t('planner.eventUpdated'));
+    } else if (ev) {
+      st.updateEvent(ev.id, { ...draft, title });
+      toast(isSeries || draft.recurrence ? t('planner.seriesUpdated') : t('planner.eventUpdated'));
     } else {
-      addEvent({ ...draft, title });
+      st.addEvent({ ...draft, title });
       toast(t('planner.eventCreated'));
     }
     onClose();
@@ -64,12 +109,26 @@ export function EventSheet({ open, id, defaults, onClose }: { open: boolean; id?
 
   const remove = async () => {
     if (!ev) return;
-    const ok = await confirmAction({ title: t('common.confirmDelete'), body: ev.title, confirmLabel: t('common.delete'), danger: true });
+    const st = useStore.getState();
+    if (canScope && scope === 'this') {
+      st.skipOccurrence(ev.id, occurrence!);
+      onClose();
+      toast(t('planner.occurrenceDeleted'), { action: { label: t('common.undo'), onClick: () => useStore.getState().unskipOccurrence(ev.id, occurrence!) } });
+      return;
+    }
+    const ok = await confirmAction({
+      title: t('common.confirmDelete'),
+      body: isSeries ? `${ev.title} · ${describeRecurrence(ev.recurrence, lang)}` : ev.title,
+      confirmLabel: t('common.delete'),
+      danger: true,
+    });
     if (!ok) return;
-    const removed = useStore.getState().deleteEvent(ev.id);
+    const removed = st.deleteEvent(ev.id);
     onClose();
     if (removed) toast(t('common.deleted'), { action: { label: t('common.undo'), onClick: () => useStore.getState().restore('events', removed) } });
   };
+
+  const showRecurrence = !(canScope && scope === 'this');
 
   return (
     <Sheet
@@ -95,6 +154,23 @@ export function EventSheet({ open, id, defaults, onClose }: { open: boolean; id?
           save();
         }}
       >
+        {canScope && (
+          <div role="group" aria-label={t('planner.scope')}>
+            <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-muted">
+              <Repeat size={12} className="text-neon" /> {t('planner.recurring')} · {describeRecurrence(ev!.recurrence, lang)}
+            </p>
+            <SegmentedControl
+              className="w-full"
+              ariaLabel={t('planner.scope')}
+              value={scope}
+              onChange={changeScope}
+              options={[
+                { value: 'this', label: t('planner.scope.this') },
+                { value: 'all', label: t('planner.scope.all') },
+              ]}
+            />
+          </div>
+        )}
         <div>
           <input
             autoFocus={!ev}
@@ -128,6 +204,9 @@ export function EventSheet({ open, id, defaults, onClose }: { open: boolean; id?
             <input type="time" value={draft.end} onChange={(e) => e.target.value && set('end', e.target.value)} className="field" required />
           </Field>
         </div>
+        {showRecurrence && (
+          <RecurrenceField value={draft.recurrence} onChange={(r) => set('recurrence', r)} anchorWeekday={weekday(draft.date)} showUntil minUntil={draft.date} />
+        )}
         <Field group label={t('common.category')}>
           <ChipGroup
             value={draft.categoryId ?? 'none'}

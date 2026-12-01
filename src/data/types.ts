@@ -26,6 +26,8 @@ export interface Recurrence {
   interval: number;
   /** for weekly: 0=Sunday..6=Saturday; empty = same weekday as due date */
   weekdays?: number[];
+  /** last date (inclusive) a series may occur on; null = forever (events only) */
+  until?: ISODate | null;
 }
 
 export interface Task {
@@ -59,6 +61,10 @@ export interface CalendarEvent {
   end: HHMM;
   categoryId: string | null;
   location: string;
+  /** repeating series anchored at `date` */
+  recurrence: Recurrence | null;
+  /** occurrence dates removed from the series (deleted or detached) */
+  exceptions: ISODate[];
   createdAt: string;
   updatedAt: string;
 }

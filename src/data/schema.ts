@@ -5,7 +5,7 @@ import { defaultSettings } from './defaults';
  * Bump this when the persisted shape changes and add a migration below.
  * Migrations run on load (IndexedDB) and on JSON import.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface BackupFile {
   app: 'daylen';
@@ -15,11 +15,24 @@ export interface BackupFile {
   data: DataSnapshot;
 }
 
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 
 /** migrations[n] upgrades a payload from version n to n + 1 */
 const migrations: Record<number, Migration> = {
-  // 1: (input) => ({ ...input, /* changes for v2 */ }),
+  // v1 → v2: events can repeat (recurrence + exception dates)
+  1: (input) => {
+    const data = isObj(input.data) ? input.data : {};
+    const events = Array.isArray(data.events) ? data.events : [];
+    return {
+      ...input,
+      data: {
+        ...data,
+        events: events.map((e) => (isObj(e) ? { recurrence: null, exceptions: [], ...e } : e)),
+      },
+    };
+  },
 };
 
 export function migrate(payload: Record<string, unknown>, fromVersion: number): Record<string, unknown> {
@@ -35,7 +48,6 @@ export function emptySnapshot(): DataSnapshot {
   return { tasks: [], events: [], habits: [], goals: [], notes: [], sessions: [], categories: [] };
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const hasId = (v: unknown) => isObj(v) && typeof v.id === 'string';
 
 /** Merge user settings on top of defaults so missing keys never crash the UI. */

@@ -1,5 +1,5 @@
 import type { ISODate, Recurrence } from '@/data/types';
-import { addDays, addMonths, diffDays, weekday } from './date';
+import { addDays, addMonths, daysInMonth, diffDays, parseISODate, weekday } from './date';
 
 /**
  * Returns the next occurrence strictly after `from` for a recurring item
@@ -31,6 +31,29 @@ export function nextOccurrence(anchor: ISODate, rule: Recurrence, from: ISODate 
     cursor = addDays(cursor, 1);
   }
   return addDays(anchor, 7 * interval);
+}
+
+/**
+ * Whether a series anchored at `anchor` has an occurrence on `date`.
+ * Monthly series on the 29th–31st fall on the last day of shorter months,
+ * matching how `nextOccurrence` advances.
+ */
+export function occursOn(anchor: ISODate, rule: Recurrence, date: ISODate, exceptions: ISODate[] = []): boolean {
+  if (date < anchor) return false;
+  if (rule.until && date > rule.until) return false;
+  if (exceptions.includes(date)) return false;
+  const interval = Math.max(1, Math.floor(rule.interval || 1));
+  if (rule.freq === 'daily') return diffDays(date, anchor) % interval === 0;
+  if (rule.freq === 'weekly') {
+    const days = rule.weekdays && rule.weekdays.length > 0 ? rule.weekdays : [weekday(anchor)];
+    if (!days.includes(weekday(date))) return false;
+    return Math.floor(diffDays(date, startOfWeekSunday(anchor)) / 7) % interval === 0;
+  }
+  const a = parseISODate(anchor);
+  const d = parseISODate(date);
+  const months = (d.getFullYear() - a.getFullYear()) * 12 + (d.getMonth() - a.getMonth());
+  if (months % interval !== 0) return false;
+  return d.getDate() === Math.min(a.getDate(), daysInMonth(date));
 }
 
 function startOfWeekSunday(date: ISODate): ISODate {

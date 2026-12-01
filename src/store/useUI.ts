@@ -3,7 +3,7 @@ import type { CalendarEvent, Goal, Habit, Task } from '@/data/types';
 
 export type SheetState =
   | { type: 'task'; id?: string; defaults?: Partial<Task> }
-  | { type: 'event'; id?: string; defaults?: Partial<CalendarEvent> }
+  | { type: 'event'; id?: string; defaults?: Partial<CalendarEvent>; /** date of the clicked occurrence of a repeating event */ occurrence?: string }
   | { type: 'habit'; id?: string; defaults?: Partial<Habit> }
   | { type: 'goal'; id?: string; defaults?: Partial<Goal> }
   | null;

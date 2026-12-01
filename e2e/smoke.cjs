@@ -80,6 +80,46 @@ const assert = (cond, msg) => {
   await sleep(3200);
   assert(await page.getByRole('button', { name: /Smoke görevi/ }).count(), 'time-blocked task appears on the planner');
 
+  // repeating event + resize on the timeline (touch)
+  await page.getByRole('button', { name: 'Hızlı ekle' }).first().click();
+  await page.getByRole('menuitem', { name: 'Etkinlik' }).click();
+  await page.getByPlaceholder('Etkinlik adı').fill('Seri etkinlik');
+  await dialog().locator('input[type=time]').first().fill('12:00');
+  await dialog().locator('input[type=time]').nth(1).fill('12:30');
+  await dialog().getByRole('button', { name: 'Günlük', exact: true }).click();
+  await dialog().getByRole('button', { name: 'Kaydet' }).click();
+  await sleep(600);
+  await page.getByRole('button', { name: 'next' }).click();
+  await sleep(700);
+  assert(await page.getByRole('button', { name: /Seri etkinlik/ }).count(), 'daily event repeats on the next day');
+  await page.getByRole('button', { name: /Seri etkinlik/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await sleep(400);
+  const hb = await page.getByRole('slider').first().boundingBox();
+  const cdp = await ctx.newCDPSession(page);
+  const x = hb.x + hb.width / 2;
+  const y = hb.y + hb.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 8; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + i * 4 }] });
+    await sleep(30);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(700);
+  const events = await page.evaluate(
+    () =>
+      new Promise((res) => {
+        const r = indexedDB.open('daylen');
+        r.onsuccess = () => {
+          const q = r.result.transaction('events').objectStore('events').getAll();
+          q.onsuccess = () => res(q.result);
+        };
+      }),
+  );
+  const series = events.find((e) => e.recurrence);
+  const single = events.find((e) => !e.recurrence);
+  assert(series && series.end === '12:30' && series.exceptions.length === 1, 'resizing one occurrence leaves the series unchanged');
+  assert(single && single.end === '13:00', 'resized occurrence becomes its own event (12:00–13:00)');
+
   assert(errors.length === 0, 'no runtime errors (' + errors.join(' | ') + ')');
   await browser.close();
   console.log('E2E smoke passed');

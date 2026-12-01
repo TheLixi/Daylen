@@ -47,6 +47,11 @@ interface Actions {
   addEvent(draft: Draft<CalendarEvent> & { title: string; date: ISODate; start: string; end: string }): CalendarEvent;
   updateEvent(id: string, patch: Draft<CalendarEvent>): void;
   deleteEvent(id: string): CalendarEvent | undefined;
+  /** Turn one occurrence of a repeating event into its own event (series keeps an exception). */
+  detachOccurrence(id: string, date: ISODate, patch: Draft<CalendarEvent>): CalendarEvent | undefined;
+  /** Remove a single occurrence from a repeating series. */
+  skipOccurrence(id: string, date: ISODate): void;
+  unskipOccurrence(id: string, date: ISODate): void;
 
   addHabit(draft: Draft<Habit> & { name: string }): Habit;
   updateHabit(id: string, patch: Draft<Habit>): void;
@@ -204,7 +209,17 @@ export const useStore = create<Store>()((set, get) => ({
   // ---------- events ----------
   addEvent(draft) {
     const t = nowISO();
-    const ev: CalendarEvent = { notes: '', categoryId: null, location: '', createdAt: t, updatedAt: t, ...draft, id: uid('e') };
+    const ev: CalendarEvent = {
+      notes: '',
+      categoryId: null,
+      location: '',
+      createdAt: t,
+      updatedAt: t,
+      ...draft,
+      recurrence: draft.recurrence ?? null,
+      exceptions: draft.exceptions ?? [],
+      id: uid('e'),
+    };
     set((st) => ({ events: [...st.events, ev] }));
     return ev;
   },
@@ -215,6 +230,47 @@ export const useStore = create<Store>()((set, get) => ({
     const found = get().events.find((e) => e.id === id);
     set((st) => ({ events: st.events.filter((e) => e.id !== id) }));
     return found;
+  },
+
+  detachOccurrence(id, date, patch) {
+    const series = get().events.find((e) => e.id === id);
+    if (!series) return undefined;
+    if (!series.recurrence) {
+      get().updateEvent(id, patch);
+      return get().events.find((e) => e.id === id);
+    }
+    const t = nowISO();
+    const single: CalendarEvent = {
+      ...series,
+      date,
+      ...patch,
+      recurrence: null,
+      exceptions: [],
+      createdAt: t,
+      updatedAt: t,
+      id: uid('e'),
+    };
+    set((st) => ({
+      events: [
+        ...st.events.map((e) =>
+          e.id === id ? { ...e, exceptions: [...new Set([...(e.exceptions ?? []), date])], updatedAt: t } : e,
+        ),
+        single,
+      ],
+    }));
+    return single;
+  },
+  skipOccurrence(id, date) {
+    set((st) => ({
+      events: st.events.map((e) =>
+        e.id === id ? { ...e, exceptions: [...new Set([...(e.exceptions ?? []), date])], updatedAt: nowISO() } : e,
+      ),
+    }));
+  },
+  unskipOccurrence(id, date) {
+    set((st) => ({
+      events: st.events.map((e) => (e.id === id ? { ...e, exceptions: (e.exceptions ?? []).filter((d) => d !== date) } : e)),
+    }));
   },
 
   // ---------- habits ----------

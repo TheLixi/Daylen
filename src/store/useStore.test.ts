@@ -59,4 +59,18 @@ describe('store actions', () => {
     expect(s.tasks[0].categoryId).toBeNull();
     expect(s.notes[0].categoryId).toBeNull();
   });
+
+  it('detaches and skips single occurrences of a repeating event', () => {
+    const st = useStore.getState();
+    const ev = st.addEvent({ title: 'Gym', date: '2026-12-01', start: '18:00', end: '19:00', recurrence: { freq: 'daily', interval: 1 } });
+    const single = st.detachOccurrence(ev.id, '2026-12-03', { start: '19:00', end: '20:30' })!;
+    let s = useStore.getState();
+    expect(s.events).toHaveLength(2);
+    expect(single).toMatchObject({ date: '2026-12-03', start: '19:00', end: '20:30', recurrence: null, title: 'Gym' });
+    expect(s.events.find((e) => e.id === ev.id)!.exceptions).toEqual(['2026-12-03']);
+    st.skipOccurrence(ev.id, '2026-12-04');
+    st.unskipOccurrence(ev.id, '2026-12-04');
+    s = useStore.getState();
+    expect(s.events.find((e) => e.id === ev.id)!.exceptions).toEqual(['2026-12-03']);
+  });
 });

@@ -1,5 +1,6 @@
 import type { CalendarEvent, FocusSession, Goal, Habit, ISODate, Task } from '@/data/types';
 import { addDays, diffDays, isoToLocalDate, rangeDates, timeToMinutes, weekday } from './date';
+import { occursOn } from './recurrence';
 
 /* ---------------- tasks ---------------- */
 
@@ -57,12 +58,24 @@ export interface TimelineItem {
   categoryId: string | null;
   done: boolean;
   label: string | null;
+  /** occurrence of a repeating event */
+  recurring: boolean;
+}
+
+/** Does this (possibly repeating) event happen on `date`? */
+export function eventOccursOn(e: CalendarEvent, date: ISODate): boolean {
+  if (!e.recurrence) return e.date === date;
+  return occursOn(e.date, e.recurrence, date, e.exceptions ?? []);
+}
+
+export function eventsOn(events: CalendarEvent[], date: ISODate): CalendarEvent[] {
+  return events.filter((e) => eventOccursOn(e, date));
 }
 
 export function timelineForDay(tasks: Task[], events: CalendarEvent[], date: ISODate): TimelineItem[] {
   const items: TimelineItem[] = [];
   for (const e of events) {
-    if (e.date !== date) continue;
+    if (!eventOccursOn(e, date)) continue;
     const start = timeToMinutes(e.start);
     items.push({
       id: e.id,
@@ -73,13 +86,14 @@ export function timelineForDay(tasks: Task[], events: CalendarEvent[], date: ISO
       categoryId: e.categoryId,
       done: false,
       label: e.location || null,
+      recurring: !!e.recurrence,
     });
   }
   for (const t of tasks) {
     if (t.archived || t.dueDate !== date || !t.startTime) continue;
     const start = timeToMinutes(t.startTime);
     const end = t.endTime ? timeToMinutes(t.endTime) : start + 30;
-    items.push({ id: t.id, kind: 'task', title: t.title, start, end: Math.max(start + 15, end), categoryId: t.categoryId, done: t.status === 'done', label: null });
+    items.push({ id: t.id, kind: 'task', title: t.title, start, end: Math.max(start + 15, end), categoryId: t.categoryId, done: t.status === 'done', label: null, recurring: false });
   }
   return items.sort((a, b) => a.start - b.start || b.end - a.end);
 }

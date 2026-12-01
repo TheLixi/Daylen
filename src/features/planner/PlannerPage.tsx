@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CalendarCheck2, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { CalendarCheck2, ChevronLeft, ChevronRight, Plus, Repeat } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import { useUI } from '@/store/useUI';
 import { useLocale, useT } from '@/i18n';
@@ -9,7 +9,7 @@ import { IconButton } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/Controls';
 import { TaskCheck } from '@/components/ui/TaskCheck';
 import { addDays, addMonths, formatDate, isSameMonth, minutesToTime, monthGrid, today, weekDates } from '@/lib/date';
-import { timelineForDay } from '@/lib/stats';
+import { eventOccursOn, timelineForDay } from '@/lib/stats';
 import { cn } from '@/lib/cn';
 import { DateStrip } from './DateStrip';
 import { DayTimeline } from './DayTimeline';
@@ -29,12 +29,17 @@ export default function PlannerPage() {
   const [selected, setSelected] = useState(today());
   const [dir, setDir] = useState(0);
 
+  // Dots for the visible date strip / month grid (repeating events are expanded per day).
   const marks = useMemo(() => {
     const s = new Set<string>();
-    for (const e of events) s.add(e.date);
+    const from = addDays(selected, -42);
+    for (let i = 0; i <= 84; i++) {
+      const d = addDays(from, i);
+      if (events.some((e) => eventOccursOn(e, d))) s.add(d);
+    }
     for (const x of tasks) if (x.dueDate && !x.archived && x.status !== 'done') s.add(x.dueDate);
     return s;
-  }, [events, tasks]);
+  }, [events, tasks, selected]);
 
   const items = useMemo(() => timelineForDay(tasks, events, selected), [tasks, events, selected]);
   const unscheduled = useMemo(() => tasks.filter((x) => !x.archived && x.dueDate === selected && !x.startTime), [tasks, selected]);
@@ -162,10 +167,17 @@ function WeekView({ selected, weekStart, onPick }: { selected: string; weekStart
             </button>
             <div className="flex flex-col gap-1.5">
               {items.map((i) => (
-                <button key={i.id} onClick={() => openSheet({ type: i.kind, id: i.id })} className="flex gap-2 rounded-lg bg-surface/70 px-2 py-1.5 text-left">
+                <button
+                  key={i.id}
+                  onClick={() => (i.kind === 'event' ? openSheet({ type: 'event', id: i.id, occurrence: i.recurring ? d : undefined }) : openSheet({ type: 'task', id: i.id }))}
+                  className="flex gap-2 rounded-lg bg-surface/70 px-2 py-1.5 text-left"
+                >
                   <span className="w-[2px] shrink-0 rounded-full" style={{ background: catColor(i.categoryId) }} />
                   <span className="min-w-0">
-                    <span className={cn('block truncate text-[12.5px]', i.done && 'text-muted line-through')}>{i.title}</span>
+                    <span className={cn('flex items-center gap-1 truncate text-[12.5px]', i.done && 'text-muted line-through')}>
+                      {i.recurring && <Repeat size={10} className="shrink-0 text-neon" />}
+                      <span className="truncate">{i.title}</span>
+                    </span>
                     <span className="block text-[10.5px] tabular-nums text-muted">
                       {minutesToTime(i.start)}–{minutesToTime(i.end)}
                     </span>
@@ -194,14 +206,17 @@ function MonthView({ selected, weekStart, marks, onPick }: { selected: string; w
   const locale = useLocale();
   const tasks = useStore((s) => s.tasks);
   const events = useStore((s) => s.events);
-  const grid = monthGrid(selected, weekStart);
+  const grid = useMemo(() => monthGrid(selected, weekStart), [selected, weekStart]);
   const td = today();
   const counts = useMemo(() => {
     const m = new Map<string, number>();
-    for (const e of events) m.set(e.date, (m.get(e.date) ?? 0) + 1);
+    for (const d of grid) {
+      const n = events.filter((e) => eventOccursOn(e, d)).length;
+      if (n) m.set(d, n);
+    }
     for (const x of tasks) if (x.dueDate && !x.archived) m.set(x.dueDate, (m.get(x.dueDate) ?? 0) + 1);
     return m;
-  }, [tasks, events]);
+  }, [tasks, events, grid]);
 
   return (
     <motion.div key={selected.slice(0, 7)} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="card p-3 md:p-5">
