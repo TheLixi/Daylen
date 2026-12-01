@@ -22,10 +22,11 @@ export const S03Reveal = () => {
   const spin = t * 0.62;
   // the mark glides aside to make room for the line
   const side = k(t, [impact + 0.35, impact + 1.5], [0, 1], EASE.inOut);
-  const pos: [number, number, number] = portrait ? [0, 1.75 * side, 0] : [-2.35 * side, 0, 0];
-  const camZ = k(t, [0, impact, impact + 2.5, 7.3, 8.0], [13, 9.4, 8.9, 8.6, 1.2], [EASE.inOut, EASE.out, EASE.inOut, EASE.in]);
+  const pos: [number, number, number] = portrait ? [0, 1.55 * side, 0] : [-2.35 * side, 0, 0];
+  // a 9:16 frame has a much narrower horizontal field of view: pull the camera back
+  const camZ = k(t, [0, impact, impact + 2.5, 7.3, 8.0], [13, 9.4, 8.9, 8.6, 1.2], [EASE.inOut, EASE.out, EASE.inOut, EASE.in]) * (portrait ? 1.85 : 1);
   const camX = k(t, [0, impact], [1.6, 0], EASE.inOut);
-  const scale = portrait ? 0.92 : 1;
+  const scale = portrait ? 0.9 : 1;
 
   const flash = k(t, [impact - 0.04, impact + 0.05, impact + 0.9], [0, 1, 0], EASE.out);
   const exitFlash = k(t, [7.45, 7.95], [0, 1], EASE.in);

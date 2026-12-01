@@ -14,7 +14,7 @@ echo "▶ score";        python3 audio/compose.py
 echo "▶ 1080p film";   npx remotion render DaylenLaunch   out/daylen-launch-1080p.mp4 "${COMMON[@]}" --crf=16
 echo "▶ vertical";     npx remotion render DaylenVertical out/daylen-vertical.mp4      "${COMMON[@]}" --crf=17
 echo "▶ teaser";       npx remotion render DaylenTeaser   out/daylen-teaser-15s.mp4    "${COMMON[@]}" --crf=16
-echo "▶ thumbnail";    npx remotion still  DaylenLaunch   out/daylen-thumbnail.png --frame=3125 --image-format=png --gl="$GL"
+echo "▶ thumbnail";    npx remotion still  DaylenLaunch   out/daylen-thumbnail.png --frame=3180 --image-format=png --gl="$GL"
 if [[ "${RENDER_4K:-0}" == "1" ]]; then
   # The film is laid out in a 1920×1080 design space; --scale=2 re-rasterizes every
   # vector, text and WebGL layer at 3840×2160 (images were captured at 3× for this).
