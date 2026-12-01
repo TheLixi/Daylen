@@ -3,7 +3,8 @@ import { CUE, EASE, k, rand, SCENE, useClock } from '../lib/time';
 import { C } from '../lib/theme';
 import { Glow } from '../components/Atmosphere';
 import { Kinetic } from '../components/Kinetic';
-import { LAYOUT, NavBar, Phone, phoneHeight, Screen, SCREEN_H, STATUS_H, ui } from '../components/Phone';
+import { NavBar, Phone, phoneHeight, Screen, SCREEN_H, STATUS_H, useAssets } from '../components/Phone';
+import { useCopy } from '../lib/lang';
 
 const T0 = SCENE.day[0];
 const L = (abs: number) => abs - T0;
@@ -21,6 +22,8 @@ const CARDS: Array<{ name: string; depth: number }> = [
 /** SCENE 04 — YOUR DAY, REIMAGINED: the real dashboard assembles itself, separates into layers and locks back together. */
 export const S04Day = () => {
   const { t, width, height, portrait, u } = useClock();
+  const { layout: LAYOUT, ui } = useAssets();
+  const copy = useCopy();
   const pw = (portrait ? 520 : 452) * u;
   const ph = phoneHeight(pw);
   const explode = k(t, [L(CUE.dayExplode), L(CUE.dayExplode) + 1.1], [0, 1], EASE.inOut) * (1 - k(t, [L(CUE.dayRecombine), L(CUE.dayRecombine) + 0.9], [0, 1], EASE.snap));
@@ -103,8 +106,8 @@ export const S04Day = () => {
           opacity: 1 - push,
         }}
       >
-        <Kinetic text="Your day." at={L(CUE.dayText1)} out={7.0} size={(portrait ? 112 : 132) * u} weight={500} align={portrait ? 'center' : 'left'} />
-        <Kinetic text="Beautifully organized." at={L(CUE.dayText2)} out={7.05} size={(portrait ? 64 : 72) * u} weight={400} color={C.ice} tracking={-0.035} align={portrait ? 'center' : 'left'} />
+        <Kinetic text={copy.day[0]} at={L(CUE.dayText1)} out={7.0} size={(portrait ? 112 : 132) * u} weight={500} align={portrait ? 'center' : 'left'} />
+        <Kinetic text={copy.day[1]} at={L(CUE.dayText2)} out={7.05} size={(portrait ? 64 : 72) * u} weight={400} color={C.ice} tracking={-0.035} align={portrait ? 'center' : 'left'} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: `radial-gradient(70% 70% at 50% 50%, rgba(210,248,255,${flashIn}), rgba(0,160,255,${flashIn * 0.8}) 55%, rgba(6,8,13,${flashIn}))` }} />
       <AbsoluteFill style={{ background: C.black, opacity: k(t, [7.6, 8.0], [0, 1], EASE.in) }} />

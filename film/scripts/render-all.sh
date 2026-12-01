@@ -12,7 +12,7 @@ COMMON=(--codec=h264 --jpeg-quality=95 --audio-codec=aac --audio-bitrate=320k --
 
 echo "▶ score";        python3 audio/compose.py
 echo "▶ 1080p film";   npx remotion render DaylenLaunch   out/daylen-launch-1080p.mp4 "${COMMON[@]}" --crf=16
-echo "▶ vertical";     npx remotion render DaylenVertical out/daylen-vertical.mp4      "${COMMON[@]}" --crf=17
+echo "▶ story (TR)";   npx remotion render DaylenStoryTR  out/daylen-story-tr.mp4      "${COMMON[@]}" --crf=17
 echo "▶ teaser";       npx remotion render DaylenTeaser   out/daylen-teaser-15s.mp4    "${COMMON[@]}" --crf=16
 echo "▶ thumbnail";    npx remotion still  DaylenLaunch   out/daylen-thumbnail.png --frame=3180 --image-format=png --gl="$GL"
 if [[ "${RENDER_4K:-0}" == "1" ]]; then

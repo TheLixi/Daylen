@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { AbsoluteFill } from 'remotion';
 import { CUE, EASE, k, rand, useClock } from '../lib/time';
 import { C, FONT } from '../lib/theme';
+import { useCopy } from '../lib/lang';
 
 const WORD = 'LIXI DEVELOPMENT';
 
@@ -45,6 +46,7 @@ function spriteCanvas(color: string) {
 /** SCENE 01 — THE ORIGIN: light particles condense into the Lixi Development signature. */
 export const S01Origin = () => {
   const { t, width, height, portrait, u } = useClock();
+  const copy = useCopy();
   const canvas = useRef<HTMLCanvasElement>(null);
   const size = (portrait ? 50 : 76) * u;
   const tracking = 0.36;
@@ -165,7 +167,7 @@ export const S01Origin = () => {
             filter: `blur(${(1 - k(t, [CUE.originPresents, CUE.originPresents + 0.9], [0, 1])) * 6}px)`,
           }}
         >
-          PRESENTS
+          {copy.presents}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

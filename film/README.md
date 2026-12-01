@@ -18,10 +18,18 @@ components with the same metrics and styles. Nothing shown is a feature Daylen d
 | File | Format |
 | --- | --- |
 | `daylen-launch-1080p.mp4` | 1920×1080 · 60 fps · 60 s · H.264 (CRF 16, BT.709) · AAC 320 kb/s |
-| `daylen-launch-4k.mp4` | 3840×2160 · 60 fps · 60 s (rendered with `--scale=2`) |
-| `daylen-vertical.mp4` | 1080×1920 · 60 fps · 60 s — every scene has its own portrait layout |
+| `daylen-launch-4k.mp4` | 3840×2160 (not rendered here — `npm run render:4k`) |
+| `daylen-story-tr.mp4` | 1080×1920 · 60 fps · 60 s — **Turkish** story edition (Turkish copy and Turkish app UI) |
+| `daylen-vertical.mp4` | 1080×1920 English vertical (not rendered by default — `npm run render:vertical`) |
 | `daylen-teaser-15s.mp4` | 1920×1080 · 60 fps · 15 s — The Reveal → The Hero Moment |
 | `daylen-thumbnail.png` | 1920×1080 still from the hero moment |
+
+## Languages
+
+All on-screen copy lives in [`src/lib/lang.tsx`](src/lib/lang.tsx) (`en`, `tr`). The Turkish edition
+uses Turkish captures of the real app (`public/ui-tr`, `src/ui-layout-tr.json`, captured with
+`LANG_UI=tr npm run capture`). The brand line *Make every day yours.* stays in English in both, as it
+does in the app.
 
 ## Film structure
 

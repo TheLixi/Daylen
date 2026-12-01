@@ -12,6 +12,7 @@ import { S06Focus } from './scenes/S06Focus';
 import { S07Steps } from './scenes/S07Steps';
 import { S08Hero } from './scenes/S08Hero';
 import { S09Signature } from './scenes/S09Signature';
+import { LangContext, type Lang } from './lib/lang';
 
 const span = (key: keyof typeof SCENE) => ({
   from: sec(SCENE[key][0]),
@@ -19,8 +20,9 @@ const span = (key: keyof typeof SCENE) => ({
 });
 
 /** DAYLEN — Make every day yours. A Lixi Development launch film (60 s). */
-export const Film = ({ audio = true }: { audio?: boolean }) => (
-  <AbsoluteFill style={{ background: C.black }}>
+export const Film = ({ audio = true, lang = 'en' }: { audio?: boolean; lang?: Lang }) => (
+  <LangContext.Provider value={lang}>
+  <AbsoluteFill lang={lang} style={{ background: C.black }}>
     <Sequence name="01 The Origin" {...span('origin')}>
       <S01Origin />
     </Sequence>
@@ -52,6 +54,7 @@ export const Film = ({ audio = true }: { audio?: boolean }) => (
     <Grain />
     {audio && <Audio src={staticFile('audio/daylen-score.wav')} />}
   </AbsoluteFill>
+  </LangContext.Provider>
 );
 
 /** 15 s teaser: the reveal (11–19 s) cut straight into the hero moment (49–56 s). */

@@ -6,6 +6,7 @@ import { Kinetic, Label } from '../components/Kinetic';
 import { LogoMark } from '../components/LogoMark';
 import { Phone, phoneHeight, Screen } from '../components/Phone';
 import { GlassLogo, Studio } from '../three/GlassLogo';
+import { useCopy } from '../lib/lang';
 
 const T0 = SCENE.hero[0];
 const L = (abs: number) => abs - T0;
@@ -13,6 +14,7 @@ const L = (abs: number) => abs - T0;
 /** SCENE 08 — THE HERO MOMENT: three real screens, the glass coil, "Think less. Live more." */
 export const S08Hero = () => {
   const { t, width, height, portrait, u } = useClock();
+  const copy = useCopy();
   const think = L(CUE.heroText1);
   const logoAt = L(CUE.heroLogo);
   const dim = k(t, [think - 0.2, think + 0.5], [0, 1], EASE.inOut) * (1 - k(t, [logoAt - 0.4, logoAt], [0, 1]));
@@ -79,8 +81,8 @@ export const S08Hero = () => {
 
       {/* Think less. Live more. */}
       <AbsoluteFill style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 * u }}>
-        <Kinetic text="Think less." at={think} out={logoAt - 0.5} size={(portrait ? 150 : 196) * u} weight={500} align="center" exit="blur" style={{ textShadow: '0 10px 60px rgba(0,0,0,0.6)' }} />
-        <Kinetic text="Live more." at={L(CUE.heroText2)} out={logoAt - 0.45} size={(portrait ? 150 : 196) * u} weight={500} align="center" exit="blur" gradient={`linear-gradient(100deg, ${C.white} 10%, ${C.ice} 50%, ${C.neon} 80%)`} />
+        <Kinetic text={copy.hero[0]} at={think} out={logoAt - 0.5} size={(portrait ? 150 : 196) * u} weight={500} align="center" exit="blur" style={{ textShadow: '0 10px 60px rgba(0,0,0,0.6)' }} />
+        <Kinetic text={copy.hero[1]} at={L(CUE.heroText2)} out={logoAt - 0.45} size={(portrait ? 150 : 196) * u} weight={500} align="center" exit="blur" gradient={`linear-gradient(100deg, ${C.white} 10%, ${C.ice} 50%, ${C.neon} 80%)`} />
       </AbsoluteFill>
 
       {/* the Daylen lockup */}
@@ -90,7 +92,7 @@ export const S08Hero = () => {
             <LogoMark size={(portrait ? 220 : 210) * u} p={logoP} glow={1 + logoFlash} />
           </div>
           <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: (portrait ? 104 : 110) * u, letterSpacing: '-0.045em', color: C.white, opacity: k(t, [logoAt + 0.35, logoAt + 0.9], [0, 1]), filter: `blur(${(1 - k(t, [logoAt + 0.35, logoAt + 1.0], [0, 1])) * 10}px)` }}>Daylen</div>
-          <Label text="A Lixi Development product" at={logoAt + 0.9} size={24 * u} color="rgba(190,205,225,0.92)" />
+          <Label text={copy.product} at={logoAt + 0.9} size={24 * u} color="rgba(190,205,225,0.92)" />
         </AbsoluteFill>
       )}
       <AbsoluteFill style={{ background: `radial-gradient(60% 60% at 50% 45%, rgba(190,245,255,${logoFlash * 0.6}), transparent 70%)`, mixBlendMode: 'screen' }} />

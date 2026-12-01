@@ -3,7 +3,8 @@ import { CUE, EASE, k, SCENE, useClock } from '../lib/time';
 import { C, FONT } from '../lib/theme';
 import { Glow } from '../components/Atmosphere';
 import { Kinetic } from '../components/Kinetic';
-import { LAYOUT, NavBar, Phone, phoneHeight, Screen, STATUS_H, ui } from '../components/Phone';
+import { NavBar, Phone, phoneHeight, Screen, STATUS_H, useAssets } from '../components/Phone';
+import { useCopy } from '../lib/lang';
 import { mmss, TimerRing } from '../components/TimerRing';
 
 const T0 = SCENE.focus[0];
@@ -28,6 +29,8 @@ const Check = ({ p, size = 22 }: { p: number; size?: number }) => (
 /** SCENE 06 — FIND YOUR FOCUS: a giant focus ring; the camera passes through it into a real session. */
 export const S06Focus = () => {
   const { t, width, height, portrait, u } = useClock();
+  const { layout: LAYOUT, ui } = useAssets();
+  const copy = useCopy();
   const H = Math.min(width, height);
   // ---- act 1: the ring
   const ringSize = H * (portrait ? 0.85 : 0.8);
@@ -104,8 +107,8 @@ export const S06Focus = () => {
           gap: 18 * u,
         }}
       >
-        <Kinetic text="Less distraction." at={L(CUE.focusText1)} out={2.75} size={(portrait ? 100 : 104) * u} weight={500} align={portrait ? 'center' : 'left'} />
-        <Kinetic text="More focus." at={L(CUE.focusText2)} out={2.8} size={(portrait ? 100 : 104) * u} weight={500} align={portrait ? 'center' : 'left'} gradient={`linear-gradient(100deg, ${C.ice}, ${C.neon} 60%, ${C.electric})`} />
+        <Kinetic text={copy.focus[0]} at={L(CUE.focusText1)} out={2.75} size={(portrait ? 100 : 104) * u} weight={500} align={portrait ? 'center' : 'left'} />
+        <Kinetic text={copy.focus[1]} at={L(CUE.focusText2)} out={2.8} size={(portrait ? 100 : 104) * u} weight={500} align={portrait ? 'center' : 'left'} gradient={`linear-gradient(100deg, ${C.ice}, ${C.neon} 60%, ${C.electric})`} />
       </AbsoluteFill>
 
       {/* ACT 2 — the session */}
@@ -134,7 +137,7 @@ export const S06Focus = () => {
                       <circle cx="12" cy="12" r="10" />
                       <path d="M12 16v-4M12 8h.01" />
                     </svg>
-                    <span style={{ flex: 1, fontSize: 13.5 }}>Focus session complete</span>
+                    <span style={{ flex: 1, fontSize: 13.5 }}>{copy.toast}</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" stroke={C.muted} strokeWidth="2" strokeLinecap="round">
                       <path d="M18 6L6 18M6 6l12 12" />
                     </svg>
@@ -173,7 +176,7 @@ export const S06Focus = () => {
           {!portrait && (
             <div style={{ position: 'absolute', left: width * 0.56, top: height * 0.5 + 70 * u, opacity: k(t, [L(CUE.focusComplete) + 0.9, L(CUE.focusComplete) + 1.5], [0, 1]) * (1 - exit) }}>
               <div style={{ fontFamily: FONT, fontSize: 30 * u, color: C.muted, letterSpacing: '-0.01em' }}>
-                Focus today <span style={{ color: C.white, fontWeight: 500, marginLeft: 12 * u }}>1h 15m</span>
+                {copy.focusToday[0]} <span style={{ color: C.white, fontWeight: 500, marginLeft: 12 * u }}>{copy.focusToday[1]}</span>
               </div>
             </div>
           )}

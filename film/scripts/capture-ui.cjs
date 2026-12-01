@@ -7,10 +7,10 @@ const { createRequire } = require('node:module');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = createRequire(__filename)('playwright');
-const { backup } = require('./seed-data.cjs');
+const { backup, TR, L } = require('./seed-data.cjs');
 
 const BASE = process.env.BASE || 'http://localhost:4173';
-const OUT = path.join(__dirname, '..', 'public', 'ui');
+const OUT = path.join(__dirname, '..', 'public', TR ? 'ui-tr' : 'ui');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const layout = {};
@@ -24,7 +24,7 @@ const TRANSPARENT = BARE + `nav[aria-label="Primary"], nav[aria-label="Primary"]
   const browser = await chromium.launch();
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 797 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
-    locale: 'en-US', timezoneId: 'UTC', colorScheme: 'dark',
+    locale: TR ? 'tr-TR' : 'en-US', timezoneId: 'UTC', colorScheme: 'dark',
   });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('pageerror', e.message));
@@ -73,18 +73,18 @@ const TRANSPARENT = BARE + `nav[aria-label="Primary"], nav[aria-label="Primary"]
   await style(TRANSPARENT);
   await el('today', 'header', page.locator('main header'));
   await el('today', 'focus', page.locator('.neon-card'));
-  await el('today', 'current', page.locator('button.card', { hasText: 'Current tasks' }));
-  await el('today', 'progress', page.locator('button.card', { hasText: 'In progress' }));
-  await el('today', 'completed', page.locator('button.card', { hasText: 'This week' }));
-  await el('today', 'next', page.locator('main section', { hasText: 'Next' }));
-  await el('today', 'habits', page.locator('button.card', { hasText: 'Habits' }));
+  await el('today', 'current', page.locator('button.card', { hasText: L('Current tasks', 'Bugünkü görevler') }));
+  await el('today', 'progress', page.locator('button.card', { hasText: L('In progress', 'Devam eden') }));
+  await el('today', 'completed', page.locator('button.card', { hasText: L('This week', 'Bu hafta') }));
+  await el('today', 'next', page.locator('main section', { hasText: L('Next', 'Sıradaki') }));
+  await el('today', 'habits', page.locator('button.card', { hasText: L('Habits', 'Alışkanlıklar') }));
   await style(BARE);
   await el('today', 'nav', page.locator('nav[aria-label="Primary"]').locator('xpath=..'));
   await style(TRANSPARENT);
   await page.mouse.wheel(0, 700);
   await sleep(900);
-  await el('today', 'goals', page.locator('section.card', { hasText: 'Goals' }));
-  await el('today', 'weekly', page.locator('section.card', { hasText: 'Weekly progress' }));
+  await el('today', 'goals', page.locator('section.card', { hasText: L('Goals', 'Hedefler') }));
+  await el('today', 'weekly', page.locator('section.card', { hasText: L('Weekly progress', 'Haftalık ilerleme') }));
   await page.mouse.wheel(0, -2000);
   await sleep(600);
   // full-length page (nav hidden; it is overlaid separately) and the same page without its cards
@@ -109,8 +109,15 @@ const TRANSPARENT = BARE + `nav[aria-label="Primary"], nav[aria-label="Primary"]
   await shot('planner');
   layout.plannerScroll = await page.evaluate(() => window.scrollY);
   await style(TRANSPARENT);
-  for (const t of ['Daily standup', 'Meeting with product team', 'Lunch with Elif', 'Finalize launch keynote', 'Design review']) {
-    await el('planner', t.toLowerCase().replace(/[^a-z]+/g, '-'), page.getByRole('button', { name: new RegExp(t) }).locator('xpath=..'));
+  const EVENTS = [
+    ['daily-standup', L('Daily standup', 'Günlük toplantı')],
+    ['meeting-with-product-team', L('Meeting with product team', 'Ürün ekibiyle toplantı')],
+    ['lunch-with-elif', L('Lunch with Elif', 'Elif ile öğle yemeği')],
+    ['finalize-launch-keynote', L('Finalize launch keynote', 'Lansman sunumunu tamamla')],
+    ['design-review', L('Design review', 'Tasarım incelemesi')],
+  ];
+  for (const [key, t] of EVENTS) {
+    await el('planner', key, page.getByRole('button', { name: new RegExp(t) }).locator('xpath=..'));
   }
   await style(`main [role="slider"]{visibility:hidden!important} main .absolute.z-10.flex{visibility:hidden!important} main .pointer-events-none.absolute.right-0.z-20{visibility:hidden!important}`);
   await shot('planner-base');
@@ -137,8 +144,8 @@ const TRANSPARENT = BARE + `nav[aria-label="Primary"], nav[aria-label="Primary"]
   await shot('habits');
   await style(TRANSPARENT);
   await el('habits', 'summary', page.locator('main section.card').first());
-  for (const h of ['Morning walk', 'Read 20 minutes', 'Meditate', 'Drink water']) {
-    await el('habits', h.toLowerCase().replace(/[^a-z]+/g, '-'), page.locator('main li', { hasText: h }));
+  for (const [key, h] of [['morning-walk', L('Morning walk', 'Sabah yürüyüşü')], ['read-minutes', L('Read 20 minutes', '20 dakika okuma')], ['meditate', L('Meditate', 'Meditasyon')], ['drink-water', L('Drink water', 'Su iç')]]) {
+    await el('habits', key, page.locator('main li', { hasText: h }));
   }
   await style('');
 
@@ -147,7 +154,7 @@ const TRANSPARENT = BARE + `nav[aria-label="Primary"], nav[aria-label="Primary"]
   await shot('project');
   await style(TRANSPARENT);
   await el('project', 'progress', page.locator('main section.card').first());
-  await el('project', 'milestones', page.locator('main section.card', { hasText: 'Milestones' }));
+  await el('project', 'milestones', page.locator('main section.card', { hasText: L('Milestones', 'Kilometre taşları') }));
   await style('');
   await go('/app/projects', 2600);
   await shot('projects');
@@ -156,7 +163,7 @@ const TRANSPARENT = BARE + `nav[aria-label="Primary"], nav[aria-label="Primary"]
   await go('/app/insights', 3200);
   await shot('insights');
   await style(TRANSPARENT);
-  await el('insights', 'activity', page.locator('main section.card', { hasText: 'Activity' }));
+  await el('insights', 'activity', page.locator('main section.card', { hasText: L('Activity', 'Aktivite') }));
   await el('insights', 'kpis', page.locator('main .grid').first());
   await style('');
 
@@ -164,14 +171,14 @@ const TRANSPARENT = BARE + `nav[aria-label="Primary"], nav[aria-label="Primary"]
   await go('/app/tasks');
   await shot('tasks');
   await style(TRANSPARENT);
-  for (const t of ['Finalize launch keynote', 'Review design system tokens', 'Pay electricity bill']) {
-    await el('tasks', t.toLowerCase().replace(/[^a-z]+/g, '-'), page.locator('main li', { hasText: t }));
+  for (const [key, t] of [['finalize-launch-keynote', L('Finalize launch keynote', 'Lansman sunumunu tamamla')], ['review-design-system-tokens', L('Review design system tokens', 'Tasarım sistemini gözden geçir')], ['pay-electricity-bill', L('Pay electricity bill', 'Elektrik faturasını öde')]]) {
+    await el('tasks', key, page.locator('main li', { hasText: t }));
   }
   await style('');
   await go('/app/notes/n1', 2600);
   await shot('note');
 
-  fs.writeFileSync(path.join(__dirname, '..', 'src', 'ui-layout.json'), JSON.stringify({ viewport: { w: 390, h: 797, statusBar: 47, scale: 3 }, ...layout }, null, 2));
+  fs.writeFileSync(path.join(__dirname, '..', 'src', TR ? 'ui-layout-tr.json' : 'ui-layout.json'), JSON.stringify({ viewport: { w: 390, h: 797, statusBar: 47, scale: 3 }, ...layout }, null, 2));
   await browser.close();
   console.log('done');
 })().catch((e) => { console.error(e); process.exit(1); });

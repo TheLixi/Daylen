@@ -2,14 +2,12 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { CUE, EASE, k, rand, SCENE, useClock } from '../lib/time';
 import { C, FONT } from '../lib/theme';
+import { useCopy, type Copy } from '../lib/lang';
 
 const T0 = SCENE.chaos[0];
 const L = (abs: number) => abs - T0;
 
-const TASKS = ['Reply to 14 emails', 'Quarterly report', 'Renew passport', 'Team sync', 'Pick up groceries', 'Fix login bug', 'Call the landlord', 'Book dentist', 'Pay rent', 'Update CV', 'Prepare slides', 'Water the plants', 'Gym?', 'Read contract', 'Plan the trip', 'Invoice #1042'];
-const ALERTS = ['3 overdue', 'Meeting in 5 min', '12 unread', 'Due today', 'Reminder', '2 conflicts', 'Deadline moved', '9 new tasks'];
 const TIMES = ['09:30', '10:15', '11:00', '13:45', '15:00', '16:30', '18:00', '21:00', '07:45'];
-const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
 type Kind = 'task' | 'date' | 'grid' | 'note' | 'alert' | 'time' | 'bars';
 const KINDS: Kind[] = ['task', 'task', 'task', 'alert', 'date', 'note', 'grid', 'time', 'task', 'alert', 'bars', 'date'];
@@ -23,7 +21,10 @@ const card: React.CSSProperties = {
   color: C.white,
 };
 
-const Fragment = ({ kind, i }: { kind: Kind; i: number }) => {
+const Fragment = ({ kind, i, copy }: { kind: Kind; i: number; copy: Copy }) => {
+  const TASKS = copy.chaosTasks;
+  const ALERTS = copy.chaosAlerts;
+  const DAYS = copy.chaosDays;
   const flag = ['#FF6B81', '#FBBF24', '#67E8F9'][i % 3];
   switch (kind) {
     case 'task':
@@ -32,7 +33,7 @@ const Fragment = ({ kind, i }: { kind: Kind; i: number }) => {
           <span style={{ width: 30, height: 30, borderRadius: 15, border: `2.5px solid ${flag}`, flexShrink: 0 }} />
           <span style={{ flex: 1 }}>
             <span style={{ display: 'block', fontSize: 27, fontWeight: 500 }}>{TASKS[i % TASKS.length]}</span>
-            <span style={{ display: 'block', fontSize: 19, color: i % 4 === 0 ? '#ff8a9b' : C.muted, marginTop: 4 }}>{i % 4 === 0 ? 'Overdue · ' : 'Today · '}{TIMES[i % TIMES.length]}</span>
+            <span style={{ display: 'block', fontSize: 19, color: i % 4 === 0 ? '#ff8a9b' : C.muted, marginTop: 4 }}>{i % 4 === 0 ? copy.overdue : copy.today}{TIMES[i % TIMES.length]}</span>
           </span>
           <span style={{ width: 0, height: 0, borderLeft: '10px solid transparent', borderRight: '10px solid transparent', borderBottom: `16px solid ${flag}` }} />
         </div>
@@ -57,7 +58,7 @@ const Fragment = ({ kind, i }: { kind: Kind; i: number }) => {
     case 'note':
       return (
         <div style={{ ...card, width: 330, padding: 24 }}>
-          <div style={{ fontSize: 25, fontWeight: 600, marginBottom: 14 }}>{['Ideas', 'Meeting notes', 'To remember', 'Shopping'][i % 4]}</div>
+          <div style={{ fontSize: 25, fontWeight: 600, marginBottom: 14 }}>{copy.chaosNotes[i % 4]}</div>
           {[0.95, 0.8, 0.9, 0.55].map((w, j) => (
             <div key={j} style={{ height: 11, width: `${w * 100}%`, borderRadius: 6, background: 'rgba(137,150,170,0.28)', marginTop: 11 }} />
           ))}
@@ -89,6 +90,7 @@ const DEPTH = 4600;
 /** SCENE 02 — THE CHAOS: the camera races through a tunnel of everyday noise, then everything stops. */
 export const S02Chaos = () => {
   const { t, portrait, u } = useClock();
+  const copy = useCopy();
   const stop = L(CUE.chaosStop);
   const tt = Math.min(t, stop);
   // speed ramp: distance travelled = ∫ speed dt  (speed 700 → 4200 px/s)
@@ -99,9 +101,9 @@ export const S02Chaos = () => {
   const shake = frozen ? 0 : Math.sin(t * 61) * (tt / stop) * 3;
 
   const phrases = [
-    { text: 'Too many tasks.', at: L(CUE.chaosText1), until: L(CUE.chaosText2) },
-    { text: 'Too many plans.', at: L(CUE.chaosText2), until: L(CUE.chaosText3) },
-    { text: 'Too much noise.', at: L(CUE.chaosText3), until: stop + 1 },
+    { text: copy.chaos[0], at: L(CUE.chaosText1), until: L(CUE.chaosText2) },
+    { text: copy.chaos[1], at: L(CUE.chaosText2), until: L(CUE.chaosText3) },
+    { text: copy.chaos[2], at: L(CUE.chaosText3), until: stop + 1 },
   ];
 
   return (
@@ -141,7 +143,7 @@ export const S02Chaos = () => {
                 })(),
               }}
             >
-              <Fragment kind={kind} i={i} />
+              <Fragment kind={kind} i={i} copy={copy} />
             </div>
           );
         })}

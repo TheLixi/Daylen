@@ -1,6 +1,8 @@
 import React from 'react';
 import { Img, staticFile } from 'remotion';
-import layout from '../ui-layout.json';
+import layoutEn from '../ui-layout.json';
+import layoutTr from '../ui-layout-tr.json';
+import { useLang } from '../lib/lang';
 import { C, FONT } from '../lib/theme';
 
 export const SCREEN_W = 390;
@@ -9,14 +11,16 @@ export const SCREEN_H = 844;
 export const STATUS_H = 47;
 
 type Box = { x: number; y: number; w: number; h: number };
-export const LAYOUT = layout as unknown as Record<string, Record<string, Box>> & { plannerScroll: number };
+export type Layout = Record<string, Record<string, Box>> & { plannerScroll: number };
 
-export const ui = (name: string) => staticFile(`ui/${name}.png`);
-
-/** An element captured from the real app, placed at its real position (logical px). */
-export const UIPiece = ({ screen, name, style, dy = 0 }: { screen: string; name: string; style?: React.CSSProperties; dy?: number }) => {
-  const b = LAYOUT[screen][name];
-  return <Img src={ui(`${screen}-${name}`)} style={{ position: 'absolute', left: b.x, top: b.y + dy, width: b.w, height: b.h, ...style }} />;
+/** Real UI captures + their layout boxes, in the film's language (public/ui or public/ui-tr). */
+export const useAssets = () => {
+  const lang = useLang();
+  const dir = lang === 'tr' ? 'ui-tr' : 'ui';
+  return {
+    layout: (lang === 'tr' ? layoutTr : layoutEn) as unknown as Layout,
+    ui: (name: string) => staticFile(`${dir}/${name}.png`),
+  };
 };
 
 const StatusBar = () => (
@@ -158,16 +162,20 @@ export const phoneHeight = (width: number) => {
 export const APP_H = SCREEN_H - STATUS_H;
 
 /** A captured screen placed under the status bar, exactly as the PWA renders on an iPhone. */
-export const Screen = ({ name, children, scrollY = 0 }: { name: string; children?: React.ReactNode; scrollY?: number }) => (
-  <div style={{ position: 'absolute', left: 0, top: STATUS_H, width: SCREEN_W, height: APP_H, overflow: 'hidden' }}>
-    <div style={{ position: 'absolute', left: 0, top: -scrollY, width: SCREEN_W }}>
-      <Img src={ui(name)} style={{ width: SCREEN_W, display: 'block' }} />
-      {children}
+export const Screen = ({ name, children, scrollY = 0 }: { name: string; children?: React.ReactNode; scrollY?: number }) => {
+  const { ui } = useAssets();
+  return (
+    <div style={{ position: 'absolute', left: 0, top: STATUS_H, width: SCREEN_W, height: APP_H, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left: 0, top: -scrollY, width: SCREEN_W }}>
+        <Img src={ui(name)} style={{ width: SCREEN_W, display: 'block' }} />
+        {children}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /** The real floating nav + FAB, pinned where it sits on the device. */
-export const NavBar = ({ style }: { style?: React.CSSProperties }) => (
-  <Img src={ui('today-nav')} style={{ position: 'absolute', left: 0, top: STATUS_H + APP_H - 78, width: 390, height: 78, zIndex: 10, ...style }} />
-);
+export const NavBar = ({ style }: { style?: React.CSSProperties }) => {
+  const { ui } = useAssets();
+  return <Img src={ui('today-nav')} style={{ position: 'absolute', left: 0, top: STATUS_H + APP_H - 78, width: 390, height: 78, zIndex: 10, ...style }} />;
+};

@@ -3,24 +3,21 @@ import { CUE, EASE, k, SCENE, useClock } from '../lib/time';
 import { C, FONT } from '../lib/theme';
 import { Glow } from '../components/Atmosphere';
 import { Kinetic } from '../components/Kinetic';
-import { APP_H, LAYOUT, NavBar, Phone, phoneHeight, SCREEN_W, STATUS_H, ui } from '../components/Phone';
+import { APP_H, NavBar, Phone, phoneHeight, SCREEN_W, STATUS_H, useAssets } from '../components/Phone';
+import { useCopy } from '../lib/lang';
 
 const T0 = SCENE.planner[0];
 const L = (abs: number) => abs - T0;
 
 const HEADER_H = 240; // header + tabs + date strip, cropped from the real planner
-const SCROLL = LAYOUT.plannerScroll;
-// timeline geometry recovered from the real layout: 09:30 standup sits at 9.5h·64px + 2px
-const TIMELINE_TOP = LAYOUT.planner['daily-standup'].y - (9.5 * 64 + 2);
-const yOfHour = (h: number) => HEADER_H + (TIMELINE_TOP + h * 64 - SCROLL);
 const NOW = 10 + 41 / 60;
 const EVENTS = ['daily-standup', 'meeting-with-product-team', 'lunch-with-elif', 'finalize-launch-keynote', 'design-review'];
 
 /** Ported DateStrip (same metrics & styles as the app): 46px days, 6px gap, sliding neon pill. */
-const DateStrip = ({ t }: { t: number }) => {
+const DateStrip = ({ t, locale }: { t: number; locale: string }) => {
   const days = Array.from({ length: 24 }, (_, i) => {
     const d = new Date(2026, 10, 19 + i); // from Nov 19
-    return { wd: d.toLocaleDateString('en-US', { weekday: 'short' }), n: d.getDate(), key: i };
+    return { wd: d.toLocaleDateString(locale, { weekday: 'short' }).replace('.', ''), n: d.getDate(), key: i };
   });
   const sel = 14; // Thu Dec 3
   const from = 7; // Thu Nov 26
@@ -51,6 +48,12 @@ const DateStrip = ({ t }: { t: number }) => {
 /** SCENE 05 — PLAN WITH CLARITY: the real planner, days gliding and events landing on the beat. */
 export const S05Planner = () => {
   const { t, width, height, portrait, u } = useClock();
+  const { layout: LAYOUT, ui } = useAssets();
+  const copy = useCopy();
+  const SCROLL = LAYOUT.plannerScroll;
+  // timeline geometry recovered from the real layout: 09:30 standup sits at 9.5h·64px + 2px
+  const TIMELINE_TOP = LAYOUT.planner['daily-standup'].y - (9.5 * 64 + 2);
+  const yOfHour = (h: number) => HEADER_H + (TIMELINE_TOP + h * 64 - SCROLL);
   const pw = (portrait ? 540 : 470) * u;
   const ph = phoneHeight(pw);
   const bezel = pw * 0.035;
@@ -139,7 +142,7 @@ export const S05Planner = () => {
                   <Img src={ui('planner-base')} style={{ width: SCREEN_W }} />
                 </div>
               </div>
-              <DateStrip t={t} />
+              <DateStrip t={t} locale={copy.locale} />
               <NavBar style={{ zIndex: 12 }} />
             </Phone>
           </div>
@@ -157,8 +160,8 @@ export const S05Planner = () => {
           opacity: 1 - face,
         }}
       >
-        <Kinetic text="Every moment." at={L(CUE.plannerText1)} out={6.6} size={(portrait ? 112 : 128) * u} weight={500} align={portrait ? 'center' : 'left'} />
-        <Kinetic text="In its place." at={L(CUE.plannerText2)} out={6.65} size={(portrait ? 112 : 128) * u} weight={500} align={portrait ? 'center' : 'left'} gradient={`linear-gradient(100deg, ${C.ice}, ${C.neon} 60%, ${C.electric})`} />
+        <Kinetic text={copy.planner[0]} at={L(CUE.plannerText1)} out={6.6} size={(portrait ? 112 : 128) * u} weight={500} align={portrait ? 'center' : 'left'} />
+        <Kinetic text={copy.planner[1]} at={L(CUE.plannerText2)} out={6.65} size={(portrait ? 112 : 128) * u} weight={500} align={portrait ? 'center' : 'left'} gradient={`linear-gradient(100deg, ${C.ice}, ${C.neon} 60%, ${C.electric})`} />
       </AbsoluteFill>
       {/* the dive: everything but the light goes dark */}
       <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 50%, rgba(6,8,13,0) ${4 + dive * 2}%, rgba(6,8,13,${dive}) ${10 + dive * 6}%)` }} />

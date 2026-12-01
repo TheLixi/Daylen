@@ -2,6 +2,7 @@ import { AbsoluteFill } from 'remotion';
 import { CUE, EASE, k, SCENE, useClock } from '../lib/time';
 import { C, FONT } from '../lib/theme';
 import { LogoMark } from '../components/LogoMark';
+import { useCopy } from '../lib/lang';
 
 const T0 = SCENE.signature[0];
 const L = (abs: number) => abs - T0;
@@ -9,6 +10,7 @@ const L = (abs: number) => abs - T0;
 /** SCENE 09 — THE SIGNATURE: daylen. / Make every day yours. / Designed and developed by LIXI DEVELOPMENT */
 export const S09Signature = () => {
   const { t, portrait, u } = useClock();
+  const copy = useCopy();
   const lixi = L(CUE.signatureLixi);
   const settle = k(t, [0, 1.1], [0, 1], EASE.inOut);
   const up = k(t, [lixi - 0.3, lixi + 0.7], [0, 1], EASE.inOut);
@@ -27,11 +29,11 @@ export const S09Signature = () => {
         </div>
         <div style={{ marginTop: 34 * u, width: 520 * u * rule, height: 2 * u, borderRadius: 2, background: `linear-gradient(90deg, transparent, ${C.neon}, ${C.ice}, ${C.neon}, transparent)`, boxShadow: `0 0 ${18 * u}px ${C.neon}` }} />
         <div style={{ marginTop: 30 * u, fontFamily: FONT, fontWeight: 400, fontSize: (portrait ? 46 : 44) * u, letterSpacing: '-0.02em', color: 'rgba(245,249,255,0.82)', opacity: k(t, [0.75, 1.4], [0, 1]), filter: `blur(${(1 - k(t, [0.75, 1.5], [0, 1])) * 8}px)` }}>
-          Make every day yours.
+          {copy.slogan}
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: (portrait ? 330 : 150) * u, gap: 18 * u }}>
-        <div style={{ fontFamily: FONT, fontSize: 22 * u, letterSpacing: '0.28em', textTransform: 'uppercase', color: C.muted, opacity: k(t, [lixi, lixi + 0.6], [0, 1]) }}>Designed and developed by</div>
+        <div style={{ fontFamily: FONT, fontSize: 22 * u, letterSpacing: '0.28em', textTransform: 'uppercase', color: C.muted, opacity: k(t, [lixi, lixi + 0.6], [0, 1]) }}>{copy.designedBy}</div>
         <div
           style={{
             fontFamily: FONT,

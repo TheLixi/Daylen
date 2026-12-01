@@ -44,7 +44,9 @@
     "render:vertical": "remotion render DaylenVertical out/daylen-vertical.mp4 --codec=h264 --crf=17 --jpeg-quality=95 --audio-codec=aac --audio-bitrate=320k --color-space=bt709",
     "render:teaser": "remotion render DaylenTeaser out/daylen-teaser-15s.mp4 --codec=h264 --crf=16 --jpeg-quality=95 --audio-codec=aac --audio-bitrate=320k --color-space=bt709",
     "render:thumbnail": "remotion still DaylenLaunch out/daylen-thumbnail.png --frame=3180 --image-format=png",
-    "render:all": "bash scripts/render-all.sh"
+    "render:all": "bash scripts/render-all.sh",
+    "render:story-tr": "remotion render DaylenStoryTR out/daylen-story-tr.mp4 --codec=h264 --crf=17 --jpeg-quality=95 --audio-codec=aac --audio-bitrate=320k --color-space=bt709",
+    "capture:tr": "LANG_UI=tr node scripts/capture-ui.cjs"
   },
   "allowScripts": {
     "esbuild": false

@@ -3,7 +3,8 @@ import { BEAT, CUE, EASE, k, SCENE, useClock } from '../lib/time';
 import { C } from '../lib/theme';
 import { Glow } from '../components/Atmosphere';
 import { Kinetic } from '../components/Kinetic';
-import { LAYOUT, ui } from '../components/Phone';
+import { useAssets } from '../components/Phone';
+import { useCopy } from '../lib/lang';
 
 const T0 = SCENE.steps[0];
 const L = (abs: number) => abs - T0;
@@ -24,6 +25,8 @@ const STEP_DEG = 360 / CARDS.length;
 /** SCENE 07 — SMALL STEPS, BIG CHANGE: real habit, goal and insight cards on a beat-driven carousel. */
 export const S07Steps = () => {
   const { t, width, height, portrait, u } = useClock();
+  const { layout: LAYOUT, ui } = useAssets();
+  const copy = useCopy();
   // one snap per beat, each settling with a spring — the carousel *is* the rhythm
   const beats = Math.min(11, Math.max(0, t / BEAT));
   const whole = Math.floor(beats);
@@ -90,9 +93,9 @@ export const S07Steps = () => {
           opacity: 1 - exit,
         }}
       >
-        <Kinetic text="Build habits." at={L(CUE.stepsText1)} size={(portrait ? 104 : 112) * u} weight={500} align={portrait ? 'center' : 'left'} />
-        <Kinetic text="Reach goals." at={L(CUE.stepsText2)} size={(portrait ? 104 : 112) * u} weight={500} align={portrait ? 'center' : 'left'} />
-        <Kinetic text="Make room for life." at={L(CUE.stepsText3)} size={(portrait ? 104 : 112) * u} weight={500} align={portrait ? 'center' : 'left'} gradient={`linear-gradient(100deg, ${C.ice}, ${C.neon} 55%, ${C.electric})`} />
+        <Kinetic text={copy.steps[0]} at={L(CUE.stepsText1)} size={(portrait ? 104 : 112) * u} weight={500} align={portrait ? 'center' : 'left'} />
+        <Kinetic text={copy.steps[1]} at={L(CUE.stepsText2)} size={(portrait ? 104 : 112) * u} weight={500} align={portrait ? 'center' : 'left'} />
+        <Kinetic text={copy.steps[2]} at={L(CUE.stepsText3)} size={(portrait ? 104 : 112) * u} weight={500} align={portrait ? 'center' : 'left'} gradient={`linear-gradient(100deg, ${C.ice}, ${C.neon} 55%, ${C.electric})`} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: `radial-gradient(60% 60% at 50% 50%, rgba(220,250,255,${flash}), rgba(0,160,255,${flash * 0.9}) 60%, rgba(6,8,13,${flash}))` }} />
     </AbsoluteFill>

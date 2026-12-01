@@ -4,6 +4,7 @@ import { CUE, EASE, k, SCENE, useClock } from '../lib/time';
 import { C } from '../lib/theme';
 import { GlassLogo, Studio } from '../three/GlassLogo';
 import { Kinetic } from '../components/Kinetic';
+import { useCopy } from '../lib/lang';
 
 const T0 = SCENE.reveal[0];
 const L = (abs: number) => abs - T0;
@@ -11,6 +12,7 @@ const L = (abs: number) => abs - T0;
 /** SCENE 03 — THE REVEAL: a glass coil is drawn out of light and unwinds into the Daylen mark. */
 export const S03Reveal = () => {
   const { t, width, height, portrait, u } = useClock();
+  const copy = useCopy();
   const grow = k(t, [L(CUE.revealGrow), L(CUE.revealGrow) + 2.3], [0, 1], EASE.inOut);
   const seed = k(t, [0, 0.7], [0, 0.32]);
   const ignite = k(t, [L(CUE.revealSun), L(CUE.revealSun) + 0.7], [0, 1], EASE.out);
@@ -53,8 +55,8 @@ export const S03Reveal = () => {
           gap: 26 * u,
         }}
       >
-        <Kinetic text="Meet Daylen." at={impact + 0.75} out={7.2} size={(portrait ? 128 : 150) * u} weight={500} align={portrait ? 'center' : 'left'} gradient={`linear-gradient(100deg, ${C.white} 30%, ${C.ice} 75%, ${C.neon})`} exit="blur" />
-        <Kinetic text="Make every day yours." at={L(CUE.revealTagline)} out={7.1} size={(portrait ? 52 : 54) * u} weight={400} color="rgba(245,249,255,0.78)" tracking={-0.02} align={portrait ? 'center' : 'left'} stagger={0.05} exit="blur" />
+        <Kinetic text={copy.meet} at={impact + 0.75} out={7.2} size={(portrait ? 128 : 150) * u} weight={500} align={portrait ? 'center' : 'left'} gradient={`linear-gradient(100deg, ${C.white} 30%, ${C.ice} 75%, ${C.neon})`} exit="blur" />
+        <Kinetic text={copy.slogan} at={L(CUE.revealTagline)} out={7.1} size={(portrait ? 52 : 54) * u} weight={400} color="rgba(245,249,255,0.78)" tracking={-0.02} align={portrait ? 'center' : 'left'} stagger={0.05} exit="blur" />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: `radial-gradient(50% 50% at 50% 50%, rgba(220,250,255,${exitFlash}), rgba(0,170,255,${exitFlash * 0.9}) 60%, rgba(6,8,13,${exitFlash}))` }} />
     </AbsoluteFill>
