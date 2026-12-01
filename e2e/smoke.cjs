@@ -28,6 +28,8 @@ const assert = (cond, msg) => {
   await page.getByRole('button', { name: 'Atla' }).click();
   await sleep(1200);
   assert(await page.getByText('Test!').count(), 'onboarding completes and greets by name');
+  const swRegistered = await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length > 0);
+  assert(swRegistered, 'service worker is registered (offline support)');
 
   await page.getByRole('button', { name: 'Hızlı ekle' }).first().click();
   await page.getByRole('menuitem', { name: 'Görev' }).click();
