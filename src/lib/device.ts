@@ -34,6 +34,10 @@ export function isMac(): boolean {
 }
 
 export function haptic(pattern: number | number[] = 8) {
+  if ((window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) {
+    void import('./native').then((m) => m.nativeHaptic(typeof pattern === 'number' && pattern >= 12 ? 'medium' : 'light'));
+    return;
+  }
   try {
     if ('vibrate' in navigator) navigator.vibrate(pattern);
   } catch {

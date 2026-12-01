@@ -170,7 +170,16 @@ export default function ProfilePage() {
 
         <div className="flex flex-col gap-4">
           <Section icon={<Database size={16} />} title={t('profile.data')}>
-            <ActionRow icon={<Download size={16} />} label={t('profile.export')} hint={t('profile.exportHint')} onClick={() => (exportJSON(), toast(t('profile.exported')))} />
+            <ActionRow icon={<Download size={16} />} label={t('profile.export')} hint={t('profile.exportHint')} onClick={async () => {
+                try {
+                  await exportJSON();
+                  toast(t('profile.exported'));
+                } catch (e) {
+                  // the user dismissing the share sheet also rejects; only report real failures
+                  if (!/cancel/i.test(String(e))) toast(t('profile.exportFailed'), { kind: 'error' });
+                }
+              }}
+            />
             <ActionRow icon={<Upload size={16} />} label={t('profile.import')} hint={t('profile.importHint')} onClick={() => fileRef.current?.click()} />
             <input
               ref={fileRef}

@@ -4,17 +4,25 @@ import { getSnapshot, useStore } from '@/store/useStore';
 import { confirmAction, toast } from '@/store/useUI';
 import { createLocalBackup, flush } from '@/store/persist';
 import { translate, type TranslationKey } from '@/i18n';
+import { isNative, shareTextFile } from '@/lib/native';
 
 const tt = (key: TranslationKey) => translate(useStore.getState().settings.language, key);
 
-export function exportJSON() {
+export async function exportJSON() {
   const st = useStore.getState();
   const backup = buildBackup(st.settings, getSnapshot());
+  const fileName = `daylen-backup-${backup.exportedAt.slice(0, 10)}.json`;
+  if (isNative()) {
+    // WebViews ignore <a download>; hand the file to the Android/iOS share sheet instead.
+    await shareTextFile(fileName, JSON.stringify(backup, null, 2), 'Daylen');
+    st.updateSettings({ lastBackupAt: backup.exportedAt });
+    return;
+  }
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `daylen-backup-${backup.exportedAt.slice(0, 10)}.json`;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   a.remove();

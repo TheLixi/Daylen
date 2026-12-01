@@ -366,6 +366,7 @@ export const tr = {
   'profile.importConfirm': 'İçe aktarılsın mı?',
   'profile.importConfirmBody': 'Mevcut verilerin bu dosyadaki verilerle değiştirilecek. Önce otomatik yerel yedek alınır.',
   'profile.imported': 'Veriler içe aktarıldı',
+  'profile.exportFailed': 'Dışa aktarma başarısız oldu',
   'profile.exported': 'Yedek dosyası indirildi',
   'profile.backup': 'Yerel yedek oluştur',
   'profile.backupHint': 'Cihazında son 7 yedek saklanır',

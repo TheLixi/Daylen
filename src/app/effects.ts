@@ -3,6 +3,7 @@ import { useStore } from '@/store/useStore';
 import { useMediaQuery, useNow } from '@/lib/hooks';
 import { dueReminders } from '@/lib/notifications';
 import { create } from 'zustand';
+import { setSystemBarsTheme } from '@/lib/native';
 
 /** Applies theme, motion preference and language to <html>. */
 export function useDocumentPreferences() {
@@ -21,6 +22,7 @@ export function useDocumentPreferences() {
       /* ignore */
     }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#F3F6FA' : '#06080D');
+    void setSystemBarsTheme(resolved);
   }, [resolved, theme]);
 
   useEffect(() => {

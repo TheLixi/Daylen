@@ -1,6 +1,8 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useLocation, useRoutes, type RouteObject } from 'react-router-dom';
+import { useLocation, useNavigate, useRoutes, type RouteObject } from 'react-router-dom';
+import { registerBackButton } from '@/lib/native';
+import { useUI } from '@/store/useUI';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { QuickAdd } from '@/components/layout/QuickAdd';
@@ -47,6 +49,31 @@ export function AppShell() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [key]);
+
+  const navigate = useNavigate();
+  const pathRef = useRef(location.pathname);
+  pathRef.current = location.pathname;
+  useEffect(() => {
+    let dispose: (() => void) | undefined;
+    let cancelled = false;
+    void registerBackButton({
+      closeOverlay: () => {
+        const ui = useUI.getState();
+        if (ui.confirmRequest) return ui.settleConfirm(false), true;
+        if (ui.sheet) return ui.closeSheet(), true;
+        if (ui.paletteOpen) return ui.setPalette(false), true;
+        if (ui.quickAddOpen) return ui.setQuickAdd(false), true;
+        if (ui.notificationsOpen) return ui.setNotifications(false), true;
+        return false;
+      },
+      canGoBack: () => pathRef.current !== '/',
+      goBack: () => (window.history.length > 1 ? navigate(-1) : navigate('/', { replace: true })),
+    }).then((d) => (cancelled ? d() : (dispose = d)));
+    return () => {
+      cancelled = true;
+      dispose?.();
+    };
+  }, [navigate]);
 
   return (
     <motion.div

@@ -368,6 +368,7 @@ export const en: Record<TranslationKey, string> = {
   'profile.importConfirm': 'Import this file?',
   'profile.importConfirmBody': 'Your current data will be replaced with this file. A local backup is created first.',
   'profile.imported': 'Data imported',
+  'profile.exportFailed': 'Export failed',
   'profile.exported': 'Backup file downloaded',
   'profile.backup': 'Create local backup',
   'profile.backupHint': 'The last 7 backups are kept on this device',

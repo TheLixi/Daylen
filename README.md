@@ -214,33 +214,54 @@ uzun önbellek ve güvenlik başlıklarını ayarlar. Kendi alan adını kullana
 
 ## Capacitor ile Android / iOS
 
-Web paketi Capacitor'a hazırdır: router tabanı otomatik algılanır (web'de `/app`, native'de `/`),
-service worker native kabukta kaydolmaz, güvenli alan (safe-area) boşlukları zaten uygulanmıştır.
+Android projesi (`android/`) repoda hazır ve derlenmiş durumda: Capacitor 9, AGP 9.4.1, Gradle 9.9.3, JDK 21,
+compileSdk/targetSdk 36, minSdk 26 (Android 8.0+). Uygulama kimliği `com.lixidevelopment.daylen`.
+
+> Not: `@capacitor/cli` 9.0.0'ın Android şablonu AGP 8.13 / Gradle 8.14 ile geliyor, oysa Capacitor 9 kütüphaneleri
+> (core, filesystem, share, haptics, app) AGP 9.4.1 ve minSdk 26 için yayımlanmış. Şablon bunlarla hizalandı
+> (`android/build.gradle`, `variables.gradle`, `gradle-wrapper.properties`, `app/build.gradle`'daki AGP 9 DSL değişiklikleri).
+
+**Native entegrasyonlar** (`src/lib/native.ts`, web'de hiçbiri yüklenmez):
+- Android geri tuşu: önce açık sayfa/komut menüsü/hızlı ekleme/onay kapanır, sonra geçmişte geri gidilir, ana ekranda uygulama küçülür.
+- JSON dışa aktarma: WebView `<a download>` desteklemediği için dosya önbelleğe yazılıp sistem paylaşım menüsü açılır
+  (`@capacitor/filesystem` + `@capacitor/share`). İçe aktarma normal dosya seçiciyle çalışır.
+- Dokunsal geri bildirim `@capacitor/haptics` ile; sistem çubuğu simge rengi temaya göre değişir (SystemBars),
+  kenardan kenara (edge-to-edge) görünüm ve `env(safe-area-inset-*)` boşlukları `viewport-fit=cover` ile.
+- Daylen ikonları (klasik, yuvarlak, adaptive) ve koyu açılış ekranı: `npm run android:assets` (Playwright gerekir).
+
+**APK derleme (debug, telefona doğrudan kurulabilir)**
+
+Gereksinimler: JDK 21, Android SDK (platform 36, build-tools 36, platform-tools). Android Studio kuruluysa bunlar hazırdır;
+değilse `ANDROID_HOME` ile SDK yolunu göster ya da `android/local.properties` içine `sdk.dir=/sdk/yolu` yaz.
 
 ```bash
-# 1) Capacitor'ı ekle
-npm i @capacitor/core
-npm i -D @capacitor/cli
-npm i @capacitor/android @capacitor/ios
-
-# 2) Uygulama kabuğunu kök index.html yapan native build
-npm run build:native          # dist-native/ oluşturur
-
-# 3) Platformları ekle ve senkronize et (capacitor.config.json hazır: webDir = dist-native)
-npx cap add android
-npx cap add ios               # macOS + Xcode gerekir
-npx cap sync
-
-# 4) Aç ve çalıştır
-npx cap open android          # Android Studio
-npx cap open ios              # Xcode
+npm install
+npm run android:apk
+# çıktı: android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Her web değişikliğinden sonra: `npm run build:native && npx cap sync`.
+Telefona kurulum: APK'yı telefona at ve aç (bilinmeyen kaynaklardan yüklemeye izin ver) ya da USB hata ayıklama açıkken
+`adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
-Mağaza öncesi öneriler: `@capacitor/local-notifications` ile arka plan hatırlatıcıları, `@capacitor/haptics` ile
-iOS dokunsal geri bildirim, `@capacitor/status-bar` ile durum çubuğu rengi, `@capacitor/splash-screen`.
-Uygulama kimliği `com.lixidevelopment.daylen` olarak ayarlıdır; gerekirse `capacitor.config.json` içinden değiştir.
+**Mağaza için imzalı sürüm (release AAB/APK)**
+
+Debug APK, herkese açık bir debug anahtarıyla imzalıdır; Google Play'e yüklenemez. Kendi anahtarını bir kez oluştur ve
+**güvenli bir yerde sakla** (kaybedersen uygulamayı güncelleyemezsin; repoya ekleme):
+
+```bash
+keytool -genkey -v -keystore daylen-release.jks -alias daylen -keyalg RSA -keysize 2048 -validity 10000
+npm run android:sync
+cd android
+./gradlew bundleRelease     # Play Store için AAB: app/build/outputs/bundle/release/
+./gradlew assembleRelease   # imzasız release APK: app/build/outputs/apk/release/
+```
+
+İmzalamayı Android Studio'da *Build → Generate Signed App Bundle / APK* ile yapabilir ya da `android/app/build.gradle`
+içine `signingConfigs` ekleyip şifreleri ortam değişkenlerinden okuyabilirsin. Her yeni sürümde `versionCode` değerini artır.
+
+**Web değişikliklerinden sonra:** `npm run android:sync` (web build + `dist-native` + `cap sync`).
+
+**iOS:** macOS + Xcode gerekir: `npm i @capacitor/ios && npx cap add ios && npm run build:native && npx cap sync ios && npx cap open ios`.
 
 ## Mimari
 
@@ -323,9 +344,12 @@ Bu teslimatta gerçekten çalıştırılanlar:
 | Tekrarlayan etkinlik: haftalık seri (Salı+Perşembe), "Yalnızca bu" düzenleme, tek tekrarı silme, ay görünümü işaretleri | ✅ çalıştı (Chromium) |
 | Görsel kontrol: mobil (390px) tüm modüller, masaüstü (1440px) Bugün/Planlayıcı/Hafta, açık tema, landing | ✅ ekran görüntüleriyle incelendi |
 | `npm run build:native` (dist-native üretimi) | ✅ çalıştı |
+| Android debug APK (`./gradlew assembleDebug`, AGP 9.4.1 / Gradle 9.9.3 / JDK 21) | ✅ derlendi; `aapt2` ve `apksigner` ile doğrulandı (paket, sürüm, SDK seviyeleri, izinler, ikon, debug imzası) |
+| APK'daki web paketinin kökten (`/`) sunulduğunda çalışması (Pixel 7 görünümü) | ✅ onboarding + gezinme hatasız |
 
-Çalıştırılamayanlar (raporlanmıyor): gerçek iPhone/Android cihazda test, Safari/Firefox testi, `npx cap add/sync`
-ve native derleme (Android SDK/Xcode yok), Cloudflare Pages'e gerçek dağıtım, gerçek GPU'da 3D sahnenin FPS ölçümü
+Çalıştırılamayanlar (raporlanmıyor): APK'nın gerçek Android cihazda veya emülatörde çalıştırılması (ortamda emülatör/KVM yok;
+geri tuşu, paylaşım menüsü, haptik ve kenardan kenara görünüm bu yüzden cihazda doğrulanmadı), iOS derlemesi (Xcode yok),
+Safari/Firefox testi, Cloudflare Pages'e gerçek dağıtım, gerçek GPU'da 3D sahnenin FPS ölçümü
 (headless ortamda yazılım WebGL ile render edildi; performans kademesi bu yüzden SVG'ye düşer).
 
 ---
