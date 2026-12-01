@@ -188,6 +188,13 @@ npm run build && npm run preview                          # terminal 1
 npm run test:e2e                                          # terminal 2
 ```
 
+## Telefonda önizleme (artifact / gömülü kare)
+
+`npm run build:artifact` uygulamanın gömülü bir sayfada (ör. claude.ai Artifact) çalışan sürümünü `dist-artifact/`
+içine üretir: göreli URL'ler, bellek içi yönlendirme (adres çubuğu değişmez), service worker yok. Bu modda
+JSON dışa aktarma (indirme), bildirimler ve çevrim dışı kullanım çalışmaz; IndexedDB engelliyse uygulama veriyi
+yalnızca oturum boyunca bellekte tutar ve bunu bir bildirimle söyler.
+
 ## Cloudflare Pages'e yayınlama
 
 **Git entegrasyonu ile (önerilen)**

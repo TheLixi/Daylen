@@ -1,6 +1,6 @@
 import { COLLECTIONS, type CollectionName } from '@/data/types';
 import { storage } from '@/data/storage/indexeddb';
-import { buildBackup } from '@/data/schema';
+import { buildBackup, emptySnapshot } from '@/data/schema';
 import { getSnapshot, useStore } from './useStore';
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -29,8 +29,10 @@ export async function startPersistence() {
     const loaded = await storage.load();
     useStore.getState().hydrate(loaded);
   } catch (e) {
-    console.error(e);
-    useStore.getState().fail(e instanceof Error ? e.message : String(e));
+    // Storage blocked (private mode, sandboxed frame): keep working in memory for this session.
+    console.warn('[daylen] IndexedDB unavailable, running in memory', e);
+    useStore.getState().hydrate({ settings: null, data: emptySnapshot() });
+    useStore.setState({ memoryOnly: true });
     return () => {};
   }
 

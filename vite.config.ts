@@ -37,62 +37,73 @@ function appFallback(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [
-    appFallback(),
-    react(),
-    tailwindcss(),
-    VitePWA({
-      registerType: 'prompt',
-      injectRegister: false,
-      includeAssets: ['favicon.svg', 'icons/*.png', 'og.png'],
-      manifest: {
-        id: '/app/',
-        name: 'Daylen',
-        short_name: 'Daylen',
-        description: 'Make every day yours. Görevler, planlayıcı, alışkanlıklar, hedefler ve odak — tek bir sakin yerde.',
-        lang: 'tr',
-        start_url: '/app/',
-        scope: '/',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#06080D',
-        theme_color: '#06080D',
-        categories: ['productivity', 'lifestyle'],
-        icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        ],
-        shortcuts: [
-          { name: 'Planlayıcı', url: '/app/planner', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'Odak', url: '/app/focus', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-        ],
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        navigateFallback: '/app/index.html',
-        navigateFallbackAllowlist: [/^\/app/],
-        cleanupOutdatedCaches: true,
-      },
-    }),
-  ],
-  resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
-  },
-  build: {
-    target: 'es2022',
-    chunkSizeWarningLimit: 1200,
-    rollupOptions: {
-      input: {
-        landing: fileURLToPath(new URL('./index.html', import.meta.url)),
-        app: fileURLToPath(new URL('./app/index.html', import.meta.url)),
+export default defineConfig(({ mode }) => {
+  /**
+   * `vite build --mode artifact` produces a self-contained preview of the app
+   * (relative URLs, in-memory routing, no service worker) that can be hosted
+   * inside a sandboxed frame such as a claude.ai Artifact. See scripts/prepare-artifact.mjs.
+   */
+  const artifact = mode === 'artifact';
+  return {
+    base: artifact ? './' : '/',
+    plugins: [
+      appFallback(),
+      react(),
+      tailwindcss(),
+      !artifact &&
+        VitePWA({
+          registerType: 'prompt',
+          injectRegister: false,
+          includeAssets: ['favicon.svg', 'icons/*.png', 'og.png'],
+          manifest: {
+            id: '/app/',
+            name: 'Daylen',
+            short_name: 'Daylen',
+            description: 'Make every day yours. Görevler, planlayıcı, alışkanlıklar, hedefler ve odak — tek bir sakin yerde.',
+            lang: 'tr',
+            start_url: '/app/',
+            scope: '/',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#06080D',
+            theme_color: '#06080D',
+            categories: ['productivity', 'lifestyle'],
+            icons: [
+              { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+              { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+              { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            ],
+            shortcuts: [
+              { name: 'Planlayıcı', url: '/app/planner', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+              { name: 'Odak', url: '/app/focus', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+            ],
+          },
+          workbox: {
+            globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+            maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+            navigateFallback: '/app/index.html',
+            navigateFallbackAllowlist: [/^\/app/],
+            cleanupOutdatedCaches: true,
+          },
+        }),
+    ],
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
+    build: {
+      target: 'es2022',
+      chunkSizeWarningLimit: 1200,
+      outDir: artifact ? 'dist-artifact' : 'dist',
+      rollupOptions: {
+        input: {
+          ...(artifact ? {} : { landing: fileURLToPath(new URL('./index.html', import.meta.url)) }),
+          app: fileURLToPath(new URL('./app/index.html', import.meta.url)),
+        } as Record<string, string>,
       },
     },
-  },
-  test: {
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
-  },
+    test: {
+      environment: 'node',
+      include: ['src/**/*.test.ts'],
+    },
+  };
 });

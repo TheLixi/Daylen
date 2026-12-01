@@ -8,3 +8,4 @@ coverage
 dist-native
 *.apk
 *.aab
+dist-artifact

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from '@/store/useUI';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { useStore } from '@/store/useStore';
 import { useReducedMotionPref } from '@/lib/hooks';
@@ -16,6 +17,10 @@ export function App() {
   const reduced = useReducedMotionPref();
   const t = useT();
   useDocumentPreferences();
+  const memoryOnly = useStore((s) => s.memoryOnly);
+  useEffect(() => {
+    if (memoryOnly && splashDone) toast(t('error.memoryOnly'), { kind: 'info' });
+  }, [memoryOnly, splashDone, t]);
 
   let screen: React.ReactNode;
   if (!splashDone || status === 'loading') screen = <Splash key="splash" ready={status !== 'loading'} onDone={() => setSplashDone(true)} />;

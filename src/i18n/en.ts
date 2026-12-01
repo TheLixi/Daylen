@@ -447,6 +447,7 @@ export const en: Record<TranslationKey, string> = {
   'error.body': 'Your data is safe. Try reloading the page.',
   'error.reload': 'Reload',
   'error.storage': 'Local storage is unavailable. You may be in a private window.',
+  'error.memoryOnly': 'Persistent storage isn’t available in this browser; data is kept for this session only.',
   'error.persist': 'Could not save a change',
 
   'pwa.update': 'A new version is ready',

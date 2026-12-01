@@ -16,7 +16,8 @@
     "icons": "node scripts/generate-icons.mjs",
     "android:sync": "npm run build:native && npx cap sync android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "android:assets": "node scripts/generate-android-assets.mjs"
+    "android:assets": "node scripts/generate-android-assets.mjs",
+    "build:artifact": "tsc --noEmit && vite build --mode artifact && node scripts/prepare-artifact.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",

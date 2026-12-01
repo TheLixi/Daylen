@@ -26,6 +26,8 @@ type Draft<T> = Partial<Omit<T, 'id'>>;
 
 interface State extends DataSnapshot {
   status: LoadStatus;
+  /** true when IndexedDB could not be opened and data lives only in memory */
+  memoryOnly: boolean;
   error: string | null;
   settings: Settings;
 }
@@ -109,6 +111,7 @@ const blankTask = (): Omit<Task, 'id' | 'title'> => {
 export const useStore = create<Store>()((set, get) => ({
   ...emptySnapshot(),
   status: 'loading',
+  memoryOnly: false,
   error: null,
   settings: defaultSettings(),
 

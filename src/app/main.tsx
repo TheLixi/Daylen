@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter } from 'react-router-dom';
 import '@/styles/index.css';
 import { App } from './App';
 import { startPersistence, setPersistErrorHandler } from '@/store/persist';
@@ -23,9 +23,16 @@ const basename = window.location.pathname.startsWith('/app') ? '/app' : '/';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <BrowserRouter basename={basename}>
-        <App />
-      </BrowserRouter>
+      {import.meta.env.MODE === 'artifact' ? (
+        // Embedded preview: the host frame owns the URL, so routing stays in memory.
+        <MemoryRouter>
+          <App />
+        </MemoryRouter>
+      ) : (
+        <BrowserRouter basename={basename}>
+          <App />
+        </BrowserRouter>
+      )}
     </ErrorBoundary>
   </StrictMode>,
 );

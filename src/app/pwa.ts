@@ -8,7 +8,7 @@ import { useStore } from '@/store/useStore';
  */
 export function registerPwa() {
   const isNative = 'Capacitor' in window;
-  if (isNative || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  if (isNative || import.meta.env.MODE === 'artifact' || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   void import('virtual:pwa-register').then(({ registerSW }) => {
     const lang = () => useStore.getState().settings.language;
     const update = registerSW({

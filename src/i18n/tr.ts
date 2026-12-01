@@ -445,6 +445,7 @@ export const tr = {
   'error.body': 'Verilerin güvende. Sayfayı yenilemeyi dene.',
   'error.reload': 'Yenile',
   'error.storage': 'Yerel depolamaya erişilemedi. Gizli pencerede olabilirsin.',
+  'error.memoryOnly': 'Bu tarayıcıda kalıcı depolama kullanılamıyor; veriler yalnızca bu oturum boyunca tutulur.',
   'error.persist': 'Değişiklik kaydedilemedi',
 
   'pwa.update': 'Yeni sürüm hazır',
