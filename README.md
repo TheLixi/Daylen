@@ -340,6 +340,11 @@ Dürüst bir liste — bu sürümde **olmayan** ya da kısmi olanlar:
 
 ## Doğrulama raporu
 
+> **Orbit revizyonu (Aralık 2026):** güncel test sonuçları, düzeltmeler ve sınırlamalar için
+> [`DAYLEN-REVISION-VERIFICATION.md`](DAYLEN-REVISION-VERIFICATION.md) dosyasına bakın
+> (typecheck 0 hata, Vitest 54/54, e2e smoke 13/13, eski sürümden güncelleme testi, Android debug APK).
+> Aşağıdaki tablo ilk teslimata aittir.
+
 Bu teslimatta gerçekten çalıştırılanlar:
 
 | Kontrol | Sonuç |

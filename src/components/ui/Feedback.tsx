@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn';
 export function Toaster() {
   const toasts = useUI((s) => s.toasts);
   const dismiss = useUI((s) => s.dismissToast);
+  const tr = useT();
   return (
     <div
       className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex flex-col items-center gap-2 px-4 md:bottom-6 md:top-auto md:items-end md:px-6"
@@ -38,7 +39,7 @@ export function Toaster() {
             <p className="flex-1 text-[13.5px] leading-snug">{t.message}</p>
             {t.action && (
               <button
-                className="shrink-0 rounded-full bg-neon/15 px-3 py-1 text-[12.5px] font-medium text-neon hover:bg-neon/25"
+                className="min-h-9 shrink-0 rounded-full bg-neon/15 px-3.5 text-[12.5px] font-medium text-neon hover:bg-neon/25"
                 onClick={() => {
                   t.action!.onClick();
                   dismiss(t.id);
@@ -47,7 +48,7 @@ export function Toaster() {
                 {t.action.label}
               </button>
             )}
-            <button onClick={() => dismiss(t.id)} className="shrink-0 text-muted hover:text-fg" aria-label="close">
+            <button onClick={() => dismiss(t.id)} className="-mr-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted hover:text-fg" aria-label={tr('common.close')}>
               <X size={14} />
             </button>
           </motion.div>

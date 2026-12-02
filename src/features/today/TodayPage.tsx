@@ -15,9 +15,9 @@ import { Sheet } from '@/components/ui/Sheet';
 import { HabitIcon } from '@/components/ui/Icons';
 import { useNotifications } from '@/components/layout/NotificationCenter';
 import type { DashboardCardId } from '@/data/types';
-import { DASHBOARD_CARDS } from '@/data/defaults';
 import { cn } from '@/lib/cn';
 import { WeeklyChart } from './WeeklyChart';
+import { OrbitCard, dashboardOrder } from './OrbitCard';
 import { Avatar } from '@/features/profile/Avatar';
 
 const card = {
@@ -56,11 +56,22 @@ export default function TodayPage() {
   const name = settings.name.trim().split(' ')[0];
   const loadLabel = { light: t('today.light'), moderate: t('today.moderate'), heavy: t('today.heavy') }[focus.load];
 
-  const order = settings.dashboard.order.filter((c) => DASHBOARD_CARDS.includes(c));
+  const order = dashboardOrder(settings.dashboard.order);
   const visible = order.filter((c) => !settings.dashboard.hidden.includes(c));
   const cat = (id: string | null) => categories.find((c) => c.id === id);
 
   const cards: Record<DashboardCardId, React.ReactNode> = {
+    orbit: (
+      <motion.section variants={card} className="card orbit-card col-span-2 p-4 md:col-span-4 md:p-5">
+        <OrbitCard items={timeline} minutes={minutes} categories={categories}
+          untimed={openToday.filter((task) => !task.startTime || task.dueDate !== date).length}
+          onPlanner={() => navigate('/planner')}
+          onAdd={() => openSheet({ type: 'event', defaults: { date } })}
+          onItem={(item) => item.kind === 'event'
+            ? openSheet({ type: 'event', id: item.id, occurrence: item.recurring ? date : undefined })
+            : openSheet({ type: 'task', id: item.id })} />
+      </motion.section>
+    ),
     focus: (
       <motion.button
         variants={card}
@@ -71,11 +82,11 @@ export default function TodayPage() {
         <span className="absolute -right-10 -top-16 h-44 w-44 rounded-full bg-ice/30 blur-3xl" aria-hidden />
         <div className="relative flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-[10.5px] font-medium tracking-wide text-white/70">
+            <p className="flex items-center gap-1.5 text-[12px] font-medium tracking-wide text-white/70">
               <Sparkles size={11} /> {t('today.focusHint')}
             </p>
             <p className="mt-1.5 text-[19px] font-medium tracking-tight md:text-[22px]">{t('today.focusLabel')}</p>
-            <p className="mt-1 text-[12.5px] text-white/70">
+            <p className="mt-1 text-[13px] text-white/80">
               {loadLabel}
               <span className="mx-1.5 opacity-60">•</span>
               <span className="font-medium text-ice">{focus.highImpact.length ? t('today.highImpact', { n: focus.highImpact.length }) : t('today.noFocus')}</span>
@@ -120,7 +131,7 @@ export default function TodayPage() {
             ) : (
               <>
                 {[...focus.highImpact, ...otherTitles].slice(0, 3).map((x, i) => (
-                  <p key={x.id} className={cn('truncate text-[12px]', i === 0 ? 'font-medium text-fg' : i === 1 ? 'text-fg/70' : 'text-muted/60')}>
+                  <p key={x.id} className={cn('truncate text-[12px]', i === 0 ? 'font-medium text-fg' : i === 1 ? 'text-fg/70' : 'text-muted')}>
                     {x.title}
                   </p>
                 ))}
@@ -347,7 +358,7 @@ function CustomizeSheet({ open, onClose }: { open: boolean; onClose: () => void 
   const t = useT();
   const dashboard = useStore((s) => s.settings.dashboard);
   const update = useStore((s) => s.updateSettings);
-  const order = [...dashboard.order.filter((c) => DASHBOARD_CARDS.includes(c)), ...DASHBOARD_CARDS.filter((c) => !dashboard.order.includes(c))];
+  const order = dashboardOrder(dashboard.order);
   return (
     <Sheet open={open} onClose={onClose} title={t('today.customizeTitle')}>
       <p className="mb-3 text-[13px] text-muted">{t('today.customizeHint')}</p>

@@ -30,6 +30,8 @@ const assert = (cond, msg) => {
   assert(await page.getByText('Test!').count(), 'onboarding completes and greets by name');
   const swRegistered = await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length > 0);
   assert(swRegistered, 'service worker is registered (offline support)');
+  const orbit = page.locator('section', { hasText: 'Daylen Orbit' }).first();
+  assert(await orbit.getByRole('button', { name: 'Etkinlik ekle' }).count(), 'Orbit card shows its empty state on a fresh day');
 
   await page.getByRole('button', { name: 'Hızlı ekle' }).first().click();
   await page.getByRole('menuitem', { name: 'Görev' }).click();
@@ -38,6 +40,13 @@ const assert = (cond, msg) => {
   await page.getByLabel('Başlangıç').fill('09:00');
   await page.getByLabel('Bitiş').fill('10:00');
   await dialog().getByRole('button', { name: 'Kaydet' }).click();
+  await sleep(600);
+  const orbitRow = orbit.getByRole('button', { name: /Smoke görevi/ });
+  assert((await orbitRow.count()) && /09:00 – 10:00/.test(await orbitRow.innerText()), 'time-blocked task appears in Daylen Orbit');
+  await orbitRow.tap();
+  await sleep(700);
+  assert(await dialog().getByPlaceholder('Ne yapılması gerekiyor?').count(), 'tapping an Orbit row opens the task sheet');
+  await page.keyboard.press('Escape');
   await sleep(600);
 
   await page.getByRole('button', { name: 'Hızlı ekle' }).first().click();

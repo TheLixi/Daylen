@@ -147,6 +147,7 @@ export type DashboardCardId =
   | 'focus'
   | 'stats'
   | 'next'
+  | 'orbit'
   | 'habits'
   | 'goals'
   | 'weekly'

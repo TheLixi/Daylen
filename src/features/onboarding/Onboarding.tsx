@@ -14,10 +14,10 @@ import { toast } from '@/store/useUI';
 const STEPS = 5;
 
 const PURPOSE_LAYOUT: Record<Purpose, DashboardCardId[]> = {
-  work: ['focus', 'stats', 'next', 'goals', 'weekly', 'habits', 'quick'],
-  study: ['focus', 'stats', 'next', 'weekly', 'habits', 'goals', 'quick'],
-  personal: ['focus', 'habits', 'next', 'stats', 'goals', 'weekly', 'quick'],
-  balance: ['focus', 'stats', 'next', 'habits', 'goals', 'weekly', 'quick'],
+  work: ['focus', 'stats', 'next', 'orbit', 'goals', 'weekly', 'habits', 'quick'],
+  study: ['focus', 'stats', 'next', 'orbit', 'weekly', 'habits', 'goals', 'quick'],
+  personal: ['focus', 'habits', 'next', 'orbit', 'stats', 'goals', 'weekly', 'quick'],
+  balance: ['focus', 'stats', 'next', 'orbit', 'habits', 'goals', 'weekly', 'quick'],
 };
 
 export function Onboarding() {

@@ -13,6 +13,8 @@ export interface Toast {
   message: string;
   kind: 'success' | 'error' | 'info';
   action?: { label: string; onClick: () => void };
+  /** Stays until the user acts on it or closes it (e.g. "new version ready"). */
+  persistent?: boolean;
 }
 
 export interface ConfirmRequest {
@@ -79,8 +81,13 @@ export const useUI = create<UIState>()((set, get) => ({
   },
   toast: (message, opts = {}) => {
     const id = toastSeq++;
-    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, message, kind: opts.kind ?? 'success', action: opts.action }] }));
-    window.setTimeout(() => get().dismissToast(id), opts.action ? 5200 : 3200);
+    const next: Toast = { id, message, kind: opts.kind ?? 'success', action: opts.action, persistent: opts.persistent };
+    set((s) => {
+      // Persistent toasts are never pushed out by a burst of short-lived ones.
+      const sticky = s.toasts.filter((t) => t.persistent);
+      return { toasts: [...sticky, ...s.toasts.filter((t) => !t.persistent).slice(-2), next] };
+    });
+    if (!opts.persistent) window.setTimeout(() => get().dismissToast(id), opts.action ? 5200 : 3200);
   },
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   confirm: (req) =>

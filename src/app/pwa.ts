@@ -18,6 +18,7 @@ export function registerPwa() {
       onNeedRefresh() {
         toast(translate(lang(), 'pwa.update'), {
           kind: 'info',
+          persistent: true,
           action: { label: translate(lang(), 'pwa.reload'), onClick: () => void update(true) },
         });
       },

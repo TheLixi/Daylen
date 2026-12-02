@@ -17,7 +17,7 @@ export function BottomNav() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-center gap-3 px-4 lg:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-center gap-2 px-3 lg:hidden"
       style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}
     >
       <motion.nav
@@ -58,7 +58,7 @@ export function BottomNav() {
                   className={cn('transition-colors', isActive ? 'text-neon drop-shadow-[0_0_8px_rgba(0,200,255,0.7)]' : 'text-fg/75')}
                 />
               </motion.span>
-              <span className={cn('relative text-[10px] font-medium transition-colors', isActive ? 'text-neon' : 'text-fg/60')}>
+              <span className={cn('relative text-[11px] font-medium transition-colors', isActive ? 'text-neon' : 'text-muted')}>
                 {t(tab.label)}
               </span>
             </button>

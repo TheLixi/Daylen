@@ -1,6 +1,6 @@
 import type { Category, DashboardCardId, Settings } from './types';
 
-export const DASHBOARD_CARDS: DashboardCardId[] = ['focus', 'stats', 'next', 'habits', 'goals', 'weekly', 'quick'];
+export const DASHBOARD_CARDS: DashboardCardId[] = ['focus', 'stats', 'next', 'orbit', 'habits', 'goals', 'weekly', 'quick'];
 
 export const PALETTE = ['#00C8FF', '#2563EB', '#67E8F9', '#8B9CFF', '#34D399', '#FBBF24', '#F472B6', '#FB7185'];
 
