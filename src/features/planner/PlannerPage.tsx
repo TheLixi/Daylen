@@ -13,6 +13,7 @@ import { eventOccursOn, timelineForDay } from '@/lib/stats';
 import { cn } from '@/lib/cn';
 import { DateStrip } from './DateStrip';
 import { DayTimeline } from './DayTimeline';
+import { OpenWindows } from './OpenWindows';
 
 type View = 'day' | 'week' | 'month';
 
@@ -95,6 +96,7 @@ export default function PlannerPage() {
       {view === 'day' && (
         <>
           <DateStrip selected={selected} onSelect={select} marks={marks} />
+          <OpenWindows date={selected} items={items} />
           {unscheduled.length > 0 && (
             <section className="mt-4">
               <p className="mb-2 px-1 text-[11.5px] font-medium uppercase tracking-wider text-muted">{t('planner.unscheduled')}</p>

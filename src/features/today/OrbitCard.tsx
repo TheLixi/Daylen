@@ -1,5 +1,7 @@
-import { useMemo } from 'react';
-import { CalendarPlus, ChevronRight, Orbit } from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import { useReducedMotionPref } from '@/lib/hooks';
+import { CalendarPlus, ChevronDown, ChevronRight, Orbit } from 'lucide-react';
 import { useT, useLocale } from '@/i18n';
 import { formatDuration, minutesToTime } from '@/lib/date';
 import type { Category, DashboardCardId } from '@/data/types';
@@ -33,8 +35,13 @@ const clock = (m: number) => m >= 1440 ? '24:00' : minutesToTime(m);
 export function OrbitCard({ items, minutes, categories, untimed, onPlanner, onAdd, onItem }: Props) {
   const t = useT();
   const locale = useLocale();
+  const reduced = useReducedMotionPref();
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
   const arranged = useMemo(() => layoutTimeline(items.filter((i) => i.end > i.start && i.start < 1440 && i.end > 0)), [items]);
   const total = scheduledMinutes(items);
+  const visible = expanded ? arranged : arranged.slice(0, 5);
+  const remaining = arranged.length - 5;
   const now = point(minutes, 98);
   const colorFor = (item: TimelineItem) => categories.find((c) => c.id === item.categoryId)?.color || 'var(--neon)';
   return (
@@ -63,7 +70,7 @@ export function OrbitCard({ items, minutes, categories, untimed, onPlanner, onAd
             })}
             {arranged.map((item) => {
               const step = Math.min(10, 30 / Math.max(1, item.columns));
-              return <path key={`${item.kind}:${item.id}`} d={arcPath(item.start, item.end, 98 - item.column * step)} fill="none" stroke={colorFor(item)} strokeWidth={Math.max(1.5, step - 2)} strokeLinecap="round" opacity={item.done ? .4 : .95} />;
+              return <motion.path key={`${item.kind}:${item.id}`} d={arcPath(item.start, item.end, 98 - item.column * step)} fill="none" stroke={colorFor(item)} strokeWidth={Math.max(1.5, step - 2)} strokeLinecap="round" opacity={item.done ? .4 : .95} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }} />;
             })}
             <line x1="140" y1="140" x2={now[0]} y2={now[1]} stroke="var(--neon)" strokeDasharray="2 5" opacity=".23" />
             <circle cx={now[0]} cy={now[1]} r="4.5" fill="var(--neon)" stroke="var(--card)" strokeWidth="2" />
@@ -79,9 +86,9 @@ export function OrbitCard({ items, minutes, categories, untimed, onPlanner, onAd
           {arranged.length === 0 ? <div className="rounded-2xl border border-dashed border-line p-4 text-center text-[14px] text-muted">
             <p>{t('orbit.empty')}</p>
             <button onClick={onAdd} className="mx-auto mt-2 flex min-h-11 items-center gap-2 text-neon"><CalendarPlus size={17}/>{t('orbit.add')}</button>
-          </div> : <ul className="space-y-1 md:max-h-[264px] md:overflow-y-auto md:overscroll-contain md:pr-1">
-            {arranged.map((item) => <li key={`${item.kind}:${item.id}`}>
-              <button onClick={() => onItem(item)} className="flex min-h-[52px] w-full items-center gap-3 rounded-xl border border-line bg-card px-3 py-2 text-left hover:bg-surface">
+          </div> : <><ul id={listId} className="space-y-1.5">
+            {visible.map((item) => <li key={`${item.kind}:${item.id}`}>
+              <button onClick={() => onItem(item)} className="daylen-action flex min-h-[52px] w-full items-center gap-3 rounded-xl border border-line bg-card px-3 py-2 text-left hover:bg-surface">
                 <span className="h-7 w-1 shrink-0 rounded-full" style={{background: colorFor(item)}} />
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate text-[14px] ${item.done ? 'line-through text-muted' : ''}`}>{item.title}</span>
@@ -90,7 +97,10 @@ export function OrbitCard({ items, minutes, categories, untimed, onPlanner, onAd
                 <ChevronRight size={15} className="shrink-0 text-muted"/>
               </button>
             </li>)}
-          </ul>}
+          </ul>
+          {remaining > 0 && <button type="button" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(v => !v)} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line text-[13px] font-medium text-neon hover:bg-surface">
+            {expanded ? t('orbit.showLess') : t('orbit.showMore', { n: remaining })}<ChevronDown size={16} className={expanded ? 'rotate-180' : undefined} />
+          </button>}</>}
           {untimed > 0 && <p className="mt-3 text-[12px] text-muted">{t('orbit.untimed', { n: untimed })}</p>}
         </div>
       </div>

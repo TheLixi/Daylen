@@ -340,6 +340,9 @@ Dürüst bir liste — bu sürümde **olmayan** ya da kısmi olanlar:
 
 ## Doğrulama raporu
 
+> **Revizyon 02 (Aralık 2026):** [`DAYLEN-REVISION-02-VERIFICATION.md`](DAYLEN-REVISION-02-VERIFICATION.md)
+> (typecheck 0 hata, Vitest 59/59, e2e smoke 13/13, etkileşim testi 57/57, `npm run test:e2e:interactions`).
+>
 > **Orbit revizyonu (Aralık 2026):** güncel test sonuçları, düzeltmeler ve sınırlamalar için
 > [`DAYLEN-REVISION-VERIFICATION.md`](DAYLEN-REVISION-VERIFICATION.md) dosyasına bakın
 > (typecheck 0 hata, Vitest 54/54, e2e smoke 13/13, eski sürümden güncelleme testi, Android debug APK).

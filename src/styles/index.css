@@ -34,7 +34,7 @@
   --line: #dbe3ed;
   --fg: #0a1220;
   --muted: #5a6779;
-  --neon: #0091c7;
+  --neon: #00749f;
   --electric: #2563eb;
   --ice: #0e7490;
   --on-neon: #ffffff;
@@ -165,6 +165,7 @@
       0 20px 60px -18px rgba(0, 160, 255, 0.55),
       inset 0 1px 0 rgba(255, 255, 255, 0.18);
     color: #f5f9ff;
+    --ice: #67e8f9; /* The signature card remains dark in both themes. */
     overflow: hidden;
   }
   .neon-card::after {
@@ -198,7 +199,7 @@
     color: var(--muted);
   }
   .btn-neon {
-    background: radial-gradient(120% 120% at 30% 0%, #5ee0ff 0%, var(--neon) 35%, var(--electric) 100%);
+    background: radial-gradient(120% 120% at 30% 0%, #1173b9 0%, #0759b9 45%, #2549be 100%);
     color: #fff;
     box-shadow:
       0 10px 30px -8px rgba(0, 170, 255, 0.7),
@@ -336,4 +337,36 @@ html[data-motion='reduced'] *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+}
+
+/* Revision 2 — Living UI, calmer materials and clear interaction feedback. */
+@layer components {
+  .living-ambient {
+    --ambient-electric: 16%;
+    --ambient-neon: 8%;
+    --ambient-x: 15%;
+    background:
+      radial-gradient(65% 42% at var(--ambient-x) -5%, color-mix(in srgb, var(--electric) var(--ambient-electric), transparent), transparent 72%),
+      radial-gradient(52% 34% at 100% 8%, color-mix(in srgb, var(--neon) var(--ambient-neon), transparent), transparent 72%);
+  }
+  .living-ambient[data-phase='morning'] { --ambient-electric: 15%; --ambient-neon: 14%; --ambient-x: 25%; }
+  .living-ambient[data-phase='day'] { --ambient-electric: 20%; --ambient-neon: 10%; --ambient-x: 50%; }
+  .living-ambient[data-phase='evening'] { --ambient-electric: 12%; --ambient-neon: 6%; --ambient-x: 85%; }
+  .living-ambient[data-phase='night'] { --ambient-electric: 7%; --ambient-neon: 3%; --ambient-x: 85%; }
+  .orbit-card, .replay-card, .daylen-window {
+    background:
+      radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--neon) 7%, transparent), transparent 55%),
+      var(--card);
+  }
+  .daylen-action { transition: background-color .18s, border-color .18s, transform .18s var(--ease-spring); }
+  @media (hover: hover) {
+    .daylen-action:hover { border-color: color-mix(in srgb, var(--neon) 42%, var(--line)); background-color: var(--surface); }
+  }
+  .daylen-action:active { transform: scale(.985); }
+  .daylen-dock { border-color: var(--line); box-shadow: var(--shadow), inset 0 1px 0 var(--highlight); }
+  [data-theme='light'] .daylen-dock { background: var(--glass-strong); }
+}
+html[data-motion='reduced'] .daylen-action:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .daylen-action:active { transform: none; }
 }

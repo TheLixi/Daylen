@@ -24,8 +24,8 @@ export function BottomNav() {
         initial={{ y: 90, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 28, delay: 0.15 }}
-        aria-label="Primary"
-        className="glass-strong pointer-events-auto flex h-[64px] flex-1 items-center justify-between rounded-full px-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.9)] max-w-[340px]"
+        aria-label={t('nav.primary')}
+        className="daylen-dock glass-strong pointer-events-auto flex h-[64px] flex-1 items-center justify-between rounded-full px-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.9)] max-w-[340px]"
       >
         {PRIMARY_TABS.map((tab) => {
           const isActive = active === tab.to;
@@ -86,7 +86,7 @@ export function Fab({ open, onClick, label, className }: { open: boolean; onClic
       aria-expanded={open}
       className={cn('btn-neon pointer-events-auto relative flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-full', className)}
     >
-      <span className="absolute inset-0 rounded-full bg-neon/40 blur-xl" aria-hidden />
+      <span className="absolute inset-0 rounded-full bg-neon/15 blur-xl" aria-hidden />
       <motion.span animate={{ rotate: open ? 135 : 0 }} transition={{ type: 'spring', stiffness: 400, damping: 22 }} className="relative">
         <Plus size={28} strokeWidth={2.2} />
       </motion.span>

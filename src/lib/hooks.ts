@@ -19,8 +19,16 @@ export function useMediaQuery(query: string): boolean {
 export function useNow(ms = 30_000): { date: string; minutes: number } {
   const [state, setState] = useState(() => ({ date: today(), minutes: nowMinutes() }));
   useEffect(() => {
-    const id = window.setInterval(() => setState({ date: today(), minutes: nowMinutes() }), ms);
-    return () => window.clearInterval(id);
+    const update = () => setState({ date: today(), minutes: nowMinutes() });
+    const onVisibility = () => { if (document.visibilityState === 'visible') update(); };
+    const id = window.setInterval(update, ms);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', update);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', update);
+    };
   }, [ms]);
   return state;
 }

@@ -64,7 +64,7 @@ export default function TodayPage() {
     orbit: (
       <motion.section variants={card} className="card orbit-card col-span-2 p-4 md:col-span-4 md:p-5">
         <OrbitCard items={timeline} minutes={minutes} categories={categories}
-          untimed={openToday.filter((task) => !task.startTime || task.dueDate !== date).length}
+          untimed={openToday.filter((task) => !timeline.some(item => item.kind === 'task' && item.id === task.id)).length}
           onPlanner={() => navigate('/planner')}
           onAdd={() => openSheet({ type: 'event', defaults: { date } })}
           onItem={(item) => item.kind === 'event'
@@ -164,7 +164,7 @@ export default function TodayPage() {
       <motion.section variants={card} className="col-span-2 md:col-span-2">
         <div className="mb-2.5 flex items-center justify-between px-1">
           <h2 className="text-[17px] font-medium tracking-tight">{t('today.next')}</h2>
-          <button onClick={() => navigate('/planner')} className="text-[12.5px] text-muted hover:text-neon">
+          <button onClick={() => navigate('/planner')} className="flex min-h-11 items-center text-[13px] text-muted hover:text-neon">
             {t('common.seeAll')}
           </button>
         </div>
@@ -173,12 +173,12 @@ export default function TodayPage() {
             <Timer size={18} className="text-neon" /> {t('today.nothingNext')}
           </div>
         ) : (
-          <div className="relative">
+          <div className="grid gap-2">
             {upcoming.slice(0, 2).map((item, i) => {
               const c = cat(item.categoryId);
               return (
                 <motion.button
-                  key={item.id}
+                  key={`${item.kind}:${item.id}`}
                   whileTap={{ scale: 0.98 }}
                   onClick={() =>
                     item.kind === 'event'
@@ -189,7 +189,7 @@ export default function TodayPage() {
                     'flex w-full gap-3 p-4 text-left',
                     i === 0
                       ? 'card relative z-10 shadow-[0_0_0_1px_rgba(0,200,255,0.18),0_18px_40px_-14px_rgba(0,160,255,0.35)]'
-                      : 'card-soft relative -mt-3 scale-[0.96] pt-6 opacity-55',
+                      : 'card-soft relative',
                   )}
                 >
                   <span className="accent-bar shrink-0" style={c ? { background: c.color, boxShadow: `0 0 10px ${c.color}` } : undefined} />
@@ -238,7 +238,7 @@ export default function TodayPage() {
           <p className="flex items-center gap-2 text-[15px] font-medium">
             <Target size={16} className="text-neon" /> {t('today.goals')}
           </p>
-          <button onClick={() => navigate('/projects')} className="text-[12.5px] text-muted hover:text-neon">
+          <button onClick={() => navigate('/projects')} className="flex min-h-11 items-center text-[13px] text-muted hover:text-neon">
             {t('common.seeAll')}
           </button>
         </div>
@@ -273,7 +273,7 @@ export default function TodayPage() {
             <p className="text-[15px] font-medium">{t('today.weekly')}</p>
             <p className="label">{t('today.weeklySub')}</p>
           </div>
-          <button onClick={() => navigate('/insights')} className="text-[12.5px] text-muted hover:text-neon">
+          <button onClick={() => navigate('/insights')} className="flex min-h-11 items-center text-[13px] text-muted hover:text-neon">
             {t('common.seeAll')}
           </button>
         </div>
@@ -339,7 +339,7 @@ export default function TodayPage() {
       </motion.div>
 
       <div className="mt-6 flex justify-center">
-        <button onClick={() => setCustomizing(true)} className="flex items-center gap-2 rounded-full px-4 py-2 text-[12.5px] text-muted hover:bg-surface hover:text-fg">
+        <button onClick={() => setCustomizing(true)} className="flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-[13px] text-muted hover:bg-surface hover:text-fg">
           <SlidersHorizontal size={14} /> {t('today.customize')}
         </button>
       </div>

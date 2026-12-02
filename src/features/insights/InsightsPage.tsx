@@ -14,6 +14,7 @@ import { completedBetween, dailySeries, focusSecondsBetween, goalProgress, habit
 import { useReducedMotionPref } from '@/lib/hooks';
 import { ChartTooltip } from '@/features/today/WeeklyChart';
 import { cn } from '@/lib/cn';
+import { ReplayCard } from './ReplayCard';
 
 type Period = 'week' | 'month';
 
@@ -92,6 +93,7 @@ export default function InsightsPage() {
         <EmptyState icon={<ChartColumn size={26} />} title={t('insights.empty.title')} body={t('insights.empty.body')} />
       ) : (
         <motion.div key={period} initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }} className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {period === 'week' && <ReplayCard key={range.from} days={series} />}
           {kpis.map((k) => (
             <motion.div key={k.label} variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }} className="card flex flex-col p-4">
               <k.icon size={16} className="text-neon" />

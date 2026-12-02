@@ -11,6 +11,7 @@ import { NotificationCenter } from '@/components/layout/NotificationCenter';
 import { SheetHost } from '@/features/sheets/SheetHost';
 import { PageSkeleton } from './PageSkeleton';
 import { useReminderScheduler } from './effects';
+import { LivingAmbient } from '@/components/layout/LivingAmbient';
 import { sectionFor } from '@/components/layout/nav';
 
 const TodayPage = lazy(() => import('@/features/today/TodayPage'));
@@ -83,7 +84,7 @@ export function AppShell() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="ambient" aria-hidden />
+      <LivingAmbient />
       <Sidebar />
       <main className="relative z-10 min-w-0 flex-1">
         <AnimatePresence mode="wait" initial={false}>
