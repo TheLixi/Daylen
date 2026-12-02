@@ -555,7 +555,29 @@ mix *= np.where(env > thr, (thr / np.maximum(env, 1e-9)) ** 0.4, 1.0)
 fade = int(0.9 * SR)
 mix[:, -fade:] *= np.linspace(1, 0, fade) ** 1.6
 mix = np.tanh(mix * 1.15) / np.tanh(1.15)
-mix *= 10 ** (-1.0 / 20) / np.max(np.abs(mix))
+mix *= 10 ** (-0.3 / 20) / np.max(np.abs(mix))
+
+
+def true_peak(x):
+    return np.max(np.abs(signal.resample_poly(x, 4, 1, axis=1)))
+
+
+def tp_limit(x, ceil_db=-1.0):
+    """Look-ahead limiter on the 4× oversampled peak (inter-sample overs), ceiling in dBTP."""
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    ceil = 10 ** (ceil_db / 20)
+    for _ in range(4):
+        up = np.abs(signal.resample_poly(x, 4, 1, axis=1)).max(axis=0)
+        pk = up[: x.shape[1] * 4].reshape(-1, 4).max(axis=1)
+        g = np.minimum(1.0, ceil * 0.995 / np.maximum(pk, 1e-9))
+        g = uniform_filter1d(minimum_filter1d(g, size=480), size=240)
+        x = x * g
+        if true_peak(x) <= ceil:
+            break
+    return x
+
+
+mix = tp_limit(mix, -1.0) * 10 ** (-1.2 / 20)  # ≈ −14 LUFS integrated, ≈ −2 dBTP: headroom for AAC
 
 
 def write(path, x):
@@ -570,18 +592,20 @@ stems.mkdir(exist_ok=True)
 for name, x in (("evolution-music", music + drums), ("evolution-sfx", sfx)):
     write(stems / f"{name}.wav", x / max(np.max(np.abs(x)), 1e-9) * 10 ** (-1 / 20))
 
-# 15 s teaser: three bar-aligned excerpts of the same mix, crossfaded on the beat
+# 15 s teaser: three bar-aligned excerpts of the same mix, joined on the cut (6 ms micro-fades,
+# no overlap, so the sound stays frame-locked to the picture cuts)
 segs = [(6.0, 9.0), (11.0, 15.0), (37.0, 45.0)]
+mf = int(0.006 * SR)
 parts = []
-xf = int(0.012 * SR)
-for a, b in segs:
-    parts.append(mix[:, int(a * SR):int(b * SR)].copy())
-tease = parts[0]
-for p in parts[1:]:
-    tease[:, -xf:] *= np.linspace(1, 0, xf)
-    p[:, :xf] *= np.linspace(0, 1, xf)
-    tease = np.concatenate([tease[:, :-xf], tease[:, -xf:] + p[:, :xf], p[:, xf:]], axis=1)
+for i, (a, b) in enumerate(segs):
+    p = mix[:, int(a * SR):int(b * SR)].copy()
+    if i > 0:
+        p[:, :mf] *= np.linspace(0, 1, mf)
+    if i < len(segs) - 1:
+        p[:, -mf:] *= np.linspace(1, 0, mf)
+    parts.append(p)
+tease = np.concatenate(parts, axis=1)
 write(out / "evolution-teaser.wav", tease[:, : int(15 * SR)])
 
 rms = 20 * np.log10(np.sqrt(np.mean(mix ** 2)))
-print(f"evolution-score.wav {DUR:.1f}s  peak -1.0 dBFS  rms {rms:.1f} dBFS")
+print(f"evolution-score.wav {DUR:.1f}s  true peak {20 * np.log10(true_peak(mix)):.2f} dBTP  rms {rms:.1f} dBFS  teaser {tease.shape[1] / SR:.3f}s")
