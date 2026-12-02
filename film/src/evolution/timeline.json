@@ -1,0 +1,124 @@
+{
+  "fps": 60,
+  "bpm": 120,
+  "duration": 45,
+  "scenes": {
+    "awakening": [
+      0,
+      4
+    ],
+    "evolution": [
+      3.7,
+      13.2
+    ],
+    "orbitUi": [
+      13,
+      17
+    ],
+    "living": [
+      16.7,
+      23.2
+    ],
+    "windows": [
+      23,
+      30
+    ],
+    "replay": [
+      30,
+      37
+    ],
+    "masterpiece": [
+      37,
+      42
+    ],
+    "signature": [
+      42,
+      45
+    ]
+  },
+  "cues": {
+    "thread": 0.35,
+    "passThrough": 1.25,
+    "lixi": 1.4,
+    "presents": 1.95,
+    "silence": 2.8,
+    "impact": 3.0,
+    "evoIn": 3.75,
+    "evoText1": 4.5,
+    "evoText2": 5.5,
+    "evoFuse": 6.25,
+    "evoLock": 7.0,
+    "evoTitle": 7.1,
+    "evoArc": 8.5,
+    "drums": 9.0,
+    "orbitText1": 9.5,
+    "ringThrough": 10.5,
+    "orbitText2": 10.5,
+    "arcs": [
+      11.0,
+      11.25,
+      11.5,
+      11.75,
+      12.0,
+      12.25
+    ],
+    "nowDot": 12.5,
+    "matchCut": 13.0,
+    "orbitLabel": 15.0,
+    "orbitRows": 13.5,
+    "phases": [
+      17.0,
+      18.5,
+      20.0,
+      21.5
+    ],
+    "livingText": 17.5,
+    "livingLabel": 20.75,
+    "blocks": [
+      23.5,
+      23.75,
+      24.0,
+      24.25,
+      24.5,
+      24.75
+    ],
+    "winText1": 23.25,
+    "winText2": 24.25,
+    "gapGlow": 25.5,
+    "frontal": 26.25,
+    "tap": 27.0,
+    "typeStart": 27.4,
+    "save": 28.5,
+    "placed": 28.75,
+    "winLabel": 28.75,
+    "replayIn": 30.0,
+    "replayText1": 30.5,
+    "replayText2": 31.5,
+    "bars": [
+      32.0,
+      32.5,
+      33.0,
+      33.5
+    ],
+    "replayLabel": 34.25,
+    "replayTap": 35.5,
+    "drop": 37.0,
+    "mpText": [
+      38.0,
+      39.0,
+      40.0
+    ],
+    "signature": 42.0,
+    "sigWord": 42.4,
+    "sigSlogan": 42.8,
+    "sigLixi": 43.3,
+    "sigUrl": 43.8,
+    "replayLayers": [
+      30.25,
+      30.5,
+      30.75,
+      31.0
+    ],
+    "replayDay": 1
+  }
+}

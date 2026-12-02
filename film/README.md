@@ -115,3 +115,61 @@ render is deterministic.
 - **Remotion** is free for individuals and companies of up to 3 people; larger companies need a
   [company licence](https://www.remotion.dev/license).
 - Three.js, React Three Fiber, drei: MIT.
+
+---
+
+# DAYLEN — The Next Evolution (official update film, TR)
+
+A 45-second vertical film for the Daylen update (Revision 03 feature set). Lixi Development
+presents it and signs it. It is built in the same project, with its own code under
+[`src/evolution/`](src/evolution), its own captures in `public/evo/`, and its own score in
+[`audio/evolution.py`](audio/evolution.py).
+
+## Deliverables (`out/evolution/`, not in git)
+
+| File | Format |
+| --- | --- |
+| `daylen-evolution-tr-1080p.mp4` | 1080×1920 · 60 fps · 45 s · H.264 (CRF 16, yuv420p, BT.709) · AAC 320 kb/s stereo |
+| `daylen-evolution-teaser-15s.mp4` | 1080×1920 · 60 fps · 15 s. Cut from the film: 6–9 s, 11–15 s and 37–45 s, with the matching score segments crossfaded |
+| `daylen-evolution-thumbnail.png` | 1080×1920 frame from the hero shot ("Daha Daylen.") |
+
+## Structure
+
+The music runs at 120 BPM (1 beat = 30 frames). Every cue lives in
+[`src/evolution/timeline.json`](src/evolution/timeline.json), which both the scenes and the score read.
+
+| # | Time | Scene | What happens |
+| --- | --- | --- | --- |
+| 01 | 0–4 | Awakening | A light thread through the dark and glass shards. The camera passes through a crystal pane to **LIXI DEVELOPMENT · SUNAR**. Silence, an impact, then "Her şey değişiyor." |
+| 02 | 4–13 | Evolution | The original mark assembles from four glass plates with neon cores. Real UI panels converge behind it, then **DAYLEN · THE NEXT EVOLUTION**. The D becomes the Orbit ring: ticks, numerals and the day's arcs land on the beat. The camera dives through the ring and whips around. |
+| 03 | 13–17 | Orbit | Match cut: the 3D ring hands over to the real Orbit card at the same size and position. The plans land row by row. **DAYLEN ORBIT**. |
+| 04 | 17–23 | Living UI | The real Today screen at 08:05, 13:20, 19:30 and 23:15. The light changes, not just the colour: sky, sun, rays, haze, stars and glare. **LIVING UI** |
+| 05 | 23–30 | Open Windows | The day's events lift off the planner as physical tiles and land back on the beat. One gap stays empty and glows. The real interaction follows: tap, sheet, "Kitap molası", Kaydet. **OPEN WINDOWS** |
+| 06 | 30–37 | Replay | The real Replay card in 3D, with layers falling into place. A glass column rises for each day, with height = completed tasks, while the card switches to that day. Then a tap, and a dive into the drop. **DAYLEN REPLAY** (labelled *örnek verilerle gösterilmiştir*) |
+| 07 | 37–42 | Masterpiece | Three devices among glass sculptures (an Orbit halo and prisms). The camera rises from between the phones to the hero shot: "Daha akıcı. / Daha kişisel. / Daha Daylen." |
+| 08 | 42–45 | Signature | The original mark, **DAYLEN**, "Her gün, senin.", **DESIGNED & DEVELOPED BY · LIXI DEVELOPMENT**, daylen.pages.dev |
+
+## Real UI and data
+
+- **Captures.** Every screen comes from the real Revision 03 production build (`vite preview`), driven by
+  [`scripts/capture-evolution.cjs`](scripts/capture-evolution.cjs) in Turkish (`tr-TR`, dark theme, 3×).
+- **Data.** The dataset is fictional seed data (user "Deniz", Thursday 3 December 2026, 10:41). It is not a real user's data.
+- **Scope.** Capture and the Fluid Engine are not shown; Revision 04 is not part of this build.
+
+## Rebuilding
+
+```bash
+npm ci
+npm run build            # in the app root: Revision 03 dist, served by `vite preview --port 4173`
+npm run evolution:capture   # (optional) refresh public/evo + src/evolution/ui-evo.json
+npm run evolution:render    # score → film → teaser → thumbnail (≈2 h on CPU-only WebGL)
+npx remotion studio         # preview: compositions DaylenEvolution and Evolution/E01…E08
+```
+
+QC helper: `node scripts/stills.mjs <outDir> <scale> <CompId>=<frame,frame,…>` renders chosen frames.
+
+## Licences
+
+The score and all sound effects are original, synthesized in code (see
+[`audio/LICENSE-AUDIO.md`](audio/LICENSE-AUDIO.md)). The typeface is Geist (SIL OFL 1.1). The Daylen
+mark and UI belong to Lixi Development.

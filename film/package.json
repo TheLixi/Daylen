@@ -1,7 +1,7 @@
 {
   "name": "daylen-launch-film",
   "version": "1.0.0",
-  "description": "DAYLEN \u2014 cinematic product launch film (Remotion). A Lixi Development product.",
+  "description": "DAYLEN — cinematic product launch film (Remotion). A Lixi Development product.",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -12,12 +12,14 @@
     "@fontsource-variable/geist": "^5.3.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "@remotion/cli": "4.0.548",
     "@remotion/fonts": "4.0.548",
     "@remotion/media": "4.0.548",
     "@remotion/motion-blur": "4.0.548",
     "@remotion/paths": "4.0.548",
     "@remotion/three": "4.0.548",
+    "postprocessing": "^6.39.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.548",
@@ -46,7 +48,10 @@
     "render:thumbnail": "remotion still DaylenLaunch out/daylen-thumbnail.png --frame=3180 --image-format=png",
     "render:all": "bash scripts/render-all.sh",
     "render:story-tr": "remotion render DaylenStoryTR out/daylen-story-tr.mp4 --codec=h264 --crf=17 --jpeg-quality=95 --audio-codec=aac --audio-bitrate=320k --color-space=bt709",
-    "capture:tr": "LANG_UI=tr node scripts/capture-ui.cjs"
+    "capture:tr": "LANG_UI=tr node scripts/capture-ui.cjs",
+    "evolution:score": "python3 audio/evolution.py",
+    "evolution:capture": "node scripts/capture-evolution.cjs",
+    "evolution:render": "bash scripts/render-evolution.sh"
   },
   "allowScripts": {
     "esbuild": false

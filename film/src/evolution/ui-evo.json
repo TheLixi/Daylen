@@ -1,0 +1,204 @@
+{
+  "viewport": {
+    "w": 390,
+    "h": 844,
+    "statusBar": 47,
+    "scale": 3
+  },
+  "orbitCard": {
+    "x": 16,
+    "y": 69.8,
+    "w": 358,
+    "h": 770
+  },
+  "orbitRing": {
+    "x": 55,
+    "y": 135.8,
+    "w": 280,
+    "h": 280
+  },
+  "orbitSvg": "<svg viewBox=\"0 0 280 280\" class=\"block w-full\" aria-hidden=\"true\"><circle cx=\"140\" cy=\"140\" r=\"98\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"13\"></circle><circle cx=\"140\" cy=\"140\" r=\"77\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"1\"></circle><line x1=\"140\" y1=\"28\" x2=\"140\" y2=\"22\" stroke=\"var(--muted)\" opacity=\"0.9\"></line><line x1=\"154.61893352864578\" y1=\"28.958175526133232\" x2=\"155.01051210530593\" y2=\"25.98384094201181\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"168.98773305148234\" y1=\"31.816307455624354\" x2=\"169.76419018678988\" y2=\"28.918529976757142\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"182.86054442489007\" y1=\"36.52549235873589\" x2=\"184.00859472198533\" y2=\"33.75385376120202\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"196\" y1=\"43.00515477614286\" x2=\"197.5\" y2=\"40.40707856478954\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"208.1812800489767\" y1=\"51.14442588738166\" x2=\"210.00756433600287\" y2=\"48.76436586650796\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"219.19595949289334\" y1=\"60.80404050710669\" x2=\"223.4386001800126\" y2=\"56.5613998199874\" stroke=\"var(--muted)\" opacity=\"0.9\"></line><line x1=\"228.85557411261834\" y1=\"71.8187199510233\" x2=\"231.23563413349206\" y2=\"69.99243566399714\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"236.9948452238571\" y1=\"84\" x2=\"239.59292143521043\" y2=\"82.5\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"243.4745076412641\" y1=\"97.13945557510993\" x2=\"246.24614623879796\" y2=\"95.99140527801467\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"248.18369254437565\" y1=\"111.01226694851769\" x2=\"251.08147002324284\" y2=\"110.23580981321012\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"251.04182447386677\" y1=\"125.38106647135422\" x2=\"254.0161590579882\" y2=\"124.98948789469407\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"252\" y1=\"140\" x2=\"258\" y2=\"140\" stroke=\"var(--muted)\" opacity=\"0.9\"></line><line x1=\"251.04182447386677\" y1=\"154.61893352864575\" x2=\"254.0161590579882\" y2=\"155.0105121053059\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"248.18369254437565\" y1=\"168.98773305148234\" x2=\"251.08147002324284\" y2=\"169.7641901867899\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"243.4745076412641\" y1=\"182.86054442489007\" x2=\"246.24614623879796\" y2=\"184.00859472198533\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"236.99484522385714\" y1=\"195.99999999999997\" x2=\"239.59292143521046\" y2=\"197.49999999999997\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"228.85557411261834\" y1=\"208.18128004897673\" x2=\"231.23563413349203\" y2=\"210.00756433600287\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"219.19595949289334\" y1=\"219.1959594928933\" x2=\"223.4386001800126\" y2=\"223.4386001800126\" stroke=\"var(--muted)\" opacity=\"0.9\"></line><line x1=\"208.18128004897673\" y1=\"228.85557411261834\" x2=\"210.00756433600287\" y2=\"231.23563413349203\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"196\" y1=\"236.99484522385714\" x2=\"197.5\" y2=\"239.59292143521046\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"182.86054442489007\" y1=\"243.4745076412641\" x2=\"184.00859472198533\" y2=\"246.24614623879796\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"168.98773305148234\" y1=\"248.18369254437565\" x2=\"169.7641901867899\" y2=\"251.08147002324284\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"154.61893352864575\" y1=\"251.04182447386677\" x2=\"155.0105121053059\" y2=\"254.0161590579882\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"140\" y1=\"252\" x2=\"140\" y2=\"258\" stroke=\"var(--muted)\" opacity=\"0.9\"></line><line x1=\"125.38106647135419\" y1=\"251.04182447386677\" x2=\"124.98948789469404\" y2=\"254.0161590579882\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"111.01226694851772\" y1=\"248.18369254437567\" x2=\"110.23580981321015\" y2=\"251.08147002324287\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"97.13945557510995\" y1=\"243.4745076412641\" x2=\"95.99140527801468\" y2=\"246.24614623879796\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"83.99999999999997\" y1=\"236.9948452238571\" x2=\"82.49999999999997\" y2=\"239.59292143521043\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"71.81871995102333\" y1=\"228.85557411261837\" x2=\"69.99243566399716\" y2=\"231.23563413349206\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"60.80404050710669\" y1=\"219.19595949289334\" x2=\"56.5613998199874\" y2=\"223.4386001800126\" stroke=\"var(--muted)\" opacity=\"0.9\"></line><line x1=\"51.14442588738167\" y1=\"208.18128004897673\" x2=\"48.76436586650797\" y2=\"210.0075643360029\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"43.00515477614289\" y1=\"196.00000000000003\" x2=\"40.40707856478957\" y2=\"197.50000000000003\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"36.5254923587359\" y1=\"182.86054442489012\" x2=\"33.75385376120205\" y2=\"184.0085947219854\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"31.816307455624354\" y1=\"168.9877330514823\" x2=\"28.918529976757142\" y2=\"169.76419018678988\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"28.958175526133232\" y1=\"154.61893352864578\" x2=\"25.98384094201181\" y2=\"155.01051210530593\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"28\" y1=\"140\" x2=\"22\" y2=\"140.00000000000003\" stroke=\"var(--muted)\" opacity=\"0.9\"></line><line x1=\"28.958175526133232\" y1=\"125.38106647135425\" x2=\"25.983840942011796\" y2=\"124.9894878946941\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"31.81630745562434\" y1=\"111.01226694851772\" x2=\"28.918529976757128\" y2=\"110.23580981321015\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"36.5254923587359\" y1=\"97.1394555751099\" x2=\"33.75385376120204\" y2=\"95.99140527801464\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"43.005154776142874\" y1=\"83.99999999999999\" x2=\"40.40707856478956\" y2=\"82.49999999999999\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"51.14442588738166\" y1=\"71.81871995102328\" x2=\"48.76436586650796\" y2=\"69.99243566399713\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"60.80404050710666\" y1=\"60.80404050710669\" x2=\"56.56139981998737\" y2=\"56.5613998199874\" stroke=\"var(--muted)\" opacity=\"0.9\"></line><line x1=\"71.81871995102327\" y1=\"51.144425887381686\" x2=\"69.9924356639971\" y2=\"48.76436586650799\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"83.99999999999994\" y1=\"43.0051547761429\" x2=\"82.49999999999994\" y2=\"40.407078564789586\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"97.13945557510988\" y1=\"36.5254923587359\" x2=\"95.99140527801461\" y2=\"33.75385376120205\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"111.01226694851769\" y1=\"31.816307455624354\" x2=\"110.23580981321012\" y2=\"28.918529976757142\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><line x1=\"125.38106647135422\" y1=\"28.958175526133232\" x2=\"124.98948789469407\" y2=\"25.98384094201181\" stroke=\"var(--muted)\" opacity=\"0.45\"></line><text x=\"140\" y=\"10\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">00</text><text x=\"231.92388155425118\" y=\"48.07611844574883\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">03</text><text x=\"270\" y=\"140\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">06</text><text x=\"231.92388155425118\" y=\"231.92388155425118\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">09</text><text x=\"140\" y=\"270\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">12</text><text x=\"48.07611844574883\" y=\"231.92388155425118\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">15</text><text x=\"10\" y=\"140.00000000000003\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">18</text><text x=\"48.076118445748804\" y=\"48.07611844574883\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">21</text><path d=\"M 199.65862004285464 217.74862734854105 A 98 98 0 0 1 194.445882835921 221.48402200564945\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"8\" stroke-linecap=\"round\" opacity=\"0.95\" pathLength=\"1\" stroke-dashoffset=\"0\" stroke-dasharray=\"1 1\"></path><path d=\"M 165.36426642004704 234.6607309763287 A 98 98 0 0 1 140 238\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"8\" stroke-linecap=\"round\" opacity=\"0.95\" pathLength=\"1\" stroke-dashoffset=\"0\" stroke-dasharray=\"1 1\"></path><path d=\"M 127.20843316243491 237.16159641463344 A 98 98 0 0 1 102.4970236282212 230.5401941861061\" fill=\"none\" stroke=\"#00C8FF\" stroke-width=\"8\" stroke-linecap=\"round\" opacity=\"0.95\" pathLength=\"1\" stroke-dashoffset=\"0\" stroke-dasharray=\"1 1\"></path><path d=\"M 90.99999999999997 224.87048957087495 A 98 98 0 0 1 62.251372651458965 199.65862004285464\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"8\" stroke-linecap=\"round\" opacity=\"0.95\" pathLength=\"1\" stroke-dashoffset=\"0\" stroke-dasharray=\"1 1\"></path><path d=\"M 55.129510429125034 189.00000000000003 A 98 98 0 0 1 45.33926902367131 165.36426642004702\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"8\" stroke-linecap=\"round\" opacity=\"0.95\" pathLength=\"1\" stroke-dashoffset=\"0\" stroke-dasharray=\"1 1\"></path><path d=\"M 42 140 A 98 98 0 0 1 45.33926902367129 114.63573357995301\" fill=\"none\" stroke=\"#34D399\" stroke-width=\"8\" stroke-linecap=\"round\" opacity=\"0.95\" pathLength=\"1\" stroke-dashoffset=\"0\" stroke-dasharray=\"1 1\"></path><line x1=\"140\" y1=\"140\" x2=\"173.11583836432607\" y2=\"232.23524949512432\" stroke=\"var(--neon)\" stroke-dasharray=\"2 5\" opacity=\".23\"></line><circle cx=\"173.11583836432607\" cy=\"232.23524949512432\" r=\"4.5\" fill=\"var(--neon)\" stroke=\"var(--card)\" stroke-width=\"2\"></circle></svg>",
+  "orbitRows": [
+    "Günlük toplantı | 09:30 – 09:45",
+    "Ürün ekibiyle toplantı | 11:00 – 12:00",
+    "Elif ile öğle yemeği | 12:30 – 13:30",
+    "Lansman sunumunu tamamla | 14:00 – 15:30",
+    "Tasarım incelemesi | 16:00 – 17:00"
+  ],
+  "phase_morning": "morning",
+  "greeting_morning": "Günaydın, Deniz!",
+  "phase_day": "day",
+  "greeting_day": "İyi günler, Deniz!",
+  "phase_evening": "evening",
+  "greeting_evening": "İyi akşamlar, Deniz!",
+  "phase_night": "night",
+  "greeting_night": "İyi geceler, Deniz!",
+  "plannerScroll": 1171,
+  "windowButton": {
+    "x": 75,
+    "y": 322.8,
+    "w": 294,
+    "h": 28
+  },
+  "windowRegion": {
+    "x": 74,
+    "y": 321.8,
+    "w": 296,
+    "h": 28
+  },
+  "windowLabel": "12:00",
+  "windows": [
+    "12:00",
+    "13:30",
+    "15:30"
+  ],
+  "events": [
+    {
+      "t": "Takvimde boş zaman",
+      "x": 75,
+      "y": 322.75,
+      "w": 294,
+      "h": 28
+    },
+    {
+      "t": "Takvimde boş zaman",
+      "x": 75,
+      "y": 418.75,
+      "w": 294,
+      "h": 28
+    },
+    {
+      "t": "Takvimde boş zaman",
+      "x": 75,
+      "y": 546.75,
+      "w": 294,
+      "h": 28
+    },
+    {
+      "t": "Günlük toplantı",
+      "x": 75,
+      "y": 162.75,
+      "w": 290,
+      "h": 28
+    },
+    {
+      "t": "İş",
+      "x": 75,
+      "y": 258.75,
+      "w": 290,
+      "h": 58
+    },
+    {
+      "t": "Kişisel",
+      "x": 75,
+      "y": 354.75,
+      "w": 290,
+      "h": 58
+    },
+    {
+      "t": "İş",
+      "x": 75,
+      "y": 450.75,
+      "w": 290,
+      "h": 90
+    },
+    {
+      "t": "İş",
+      "x": 75,
+      "y": 578.75,
+      "w": 290,
+      "h": 58
+    },
+    {
+      "t": "Sağlık",
+      "x": 75,
+      "y": 706.75,
+      "w": 290,
+      "h": 58
+    }
+  ],
+  "sheet": {
+    "x": 0,
+    "y": 67.5,
+    "w": 390,
+    "h": 776.5
+  },
+  "saveButton": {
+    "x": 257,
+    "y": 785,
+    "w": 112,
+    "h": 44
+  },
+  "windowsAfter": [
+    "13:30",
+    "15:30",
+    "17:00"
+  ],
+  "replayCard": {
+    "x": 16,
+    "y": 69.5,
+    "w": 358,
+    "h": 412
+  },
+  "replayDays": [
+    {
+      "label": "30 Kasım Pazartesi",
+      "x": 33,
+      "y": 318.5,
+      "w": 76.5,
+      "h": 56,
+      "active": false
+    },
+    {
+      "label": "1 Aralık Salı",
+      "x": 115.5,
+      "y": 318.5,
+      "w": 76.5,
+      "h": 56,
+      "active": false
+    },
+    {
+      "label": "2 Aralık Çarşamba",
+      "x": 198,
+      "y": 318.5,
+      "w": 76.5,
+      "h": 56,
+      "active": false
+    },
+    {
+      "label": "3 Aralık Perşembe",
+      "x": 280.5,
+      "y": 318.5,
+      "w": 76.5,
+      "h": 56,
+      "active": true
+    }
+  ],
+  "replayText": "DAYLEN REPLAY\n\nHaftana bir bakış\n\nKendi kayıtlarınla, gün gün. Her günün farklı olması doğal.\n\n24\n\nTamamlanan görev\n\n3sa 20dk\n\nOdak süresi\n\nPzt\n30\nSal\n1\nÇar\n2\nPer\n3\n\n3 Aralık Perşembe\n\n2 tamamlanan görev · 50dk odak süresi",
+  "replayDetail": [
+    "30 Kasım Pazartesi\n\n6 tamamlanan görev · 25dk odak süresi",
+    "1 Aralık Salı\n\n9 tamamlanan görev · 50dk odak süresi",
+    "2 Aralık Çarşamba\n\n7 tamamlanan görev · 1sa 15dk odak süresi",
+    "3 Aralık Perşembe\n\n2 tamamlanan görev · 50dk odak süresi"
+  ],
+  "replayParts": {
+    "stats": {
+      "x": 33,
+      "y": 200.8,
+      "w": 324,
+      "h": 101.8
+    },
+    "group": {
+      "x": 33,
+      "y": 318.5,
+      "w": 324,
+      "h": 56
+    },
+    "detail": {
+      "x": 33,
+      "y": 386.5,
+      "w": 324,
+      "h": 78
+    }
+  }
+}
