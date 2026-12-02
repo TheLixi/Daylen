@@ -340,6 +340,9 @@ Dürüst bir liste — bu sürümde **olmayan** ya da kısmi olanlar:
 
 ## Doğrulama raporu
 
+> **Revizyon 03 (Aralık 2026):** [`DAYLEN-REVISION-03-VERIFICATION.md`](DAYLEN-REVISION-03-VERIFICATION.md)
+> (typecheck 0 hata, Vitest 63/63, e2e smoke 13/13, etkileşim 57/57, akış 46/46 — `npm run test:e2e:flow`).
+>
 > **Revizyon 02 (Aralık 2026):** [`DAYLEN-REVISION-02-VERIFICATION.md`](DAYLEN-REVISION-02-VERIFICATION.md)
 > (typecheck 0 hata, Vitest 59/59, e2e smoke 13/13, etkileşim testi 57/57, `npm run test:e2e:interactions`).
 >
