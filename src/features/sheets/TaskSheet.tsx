@@ -134,7 +134,7 @@ export function TaskSheet({ open, id, defaults, onClose }: { open: boolean; id?:
       >
         <div>
           <input
-            autoFocus={!task}
+            data-sheet-autofocus={!task}
             value={draft.title}
             onChange={(e) => {
               set('title', e.target.value);

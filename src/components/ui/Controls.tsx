@@ -35,7 +35,8 @@ export function SegmentedControl<T extends string | number>({
             onClick={() => onChange(o.value)}
             className={cn(
               'relative z-10 flex-1 whitespace-nowrap rounded-full font-medium transition-colors',
-              size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-[13px]',
+              // Tighter padding below 360px so long labels (e.g. TR "Tamamlandı") fit 320px screens.
+              size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-2 py-2 text-[13px] min-[360px]:px-4',
               active ? 'text-fg' : 'text-muted hover:text-fg',
             )}
           >

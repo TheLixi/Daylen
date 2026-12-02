@@ -32,7 +32,7 @@ export function ReplayCard({ days }: { days: DayPoint[] }) {
             <Timer size={17} className="mb-2 text-neon" /><p className="text-[23px] font-medium leading-tight tracking-tight tabular-nums">{formatDuration(focus * 60, locale)}</p><p className="mt-1 text-[12px] text-muted">{t('insights.focusTime')}</p>
           </div>
         </div>
-        <div className="grid grid-cols-7 gap-1" role="group" aria-label={t('replay.days')}>
+        <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }} role="group" aria-label={t('replay.days')}>
           {days.map(d => <button key={d.date} type="button" onClick={() => setSelected(d.date)} aria-pressed={active.date === d.date} aria-controls={detailId}
             aria-label={formatDate(d.date, locale, { weekday: 'long', month: 'long', day: 'numeric' })}
             className={cn('relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border text-center', active.date === d.date ? 'border-neon/50 bg-neon/10 text-neon' : 'border-line bg-card/60 text-muted hover:bg-surface')}>

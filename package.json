@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "test:e2e": "node e2e/smoke.cjs",
     "test:e2e:interactions": "node e2e/interactions.cjs",
+    "test:e2e:flow": "node e2e/flow.cjs",
     "icons": "node scripts/generate-icons.mjs",
     "android:sync": "npm run build:native && npx cap sync android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",

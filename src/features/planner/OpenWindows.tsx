@@ -1,20 +1,16 @@
 import { CalendarPlus, Clock } from 'lucide-react';
 import { useLocale, useT } from '@/i18n';
-import { useNow } from '@/lib/hooks';
-import { availableWindows } from '@/lib/dayRhythm';
+import { calendarWindows } from '@/lib/dayRhythm';
 import { formatDuration, minutesToTime } from '@/lib/date';
 import type { TimelineItem } from '@/lib/stats';
 import { useUI } from '@/store/useUI';
 
 /** Suggestions only. A tap prefills the existing editor; nothing is saved automatically. */
-export function OpenWindows({ date, items }: { date: string; items: TimelineItem[] }) {
+export function OpenWindows({ date, items, now }: { date: string; items: TimelineItem[]; now: { date: string; minutes: number } }) {
   const t = useT();
   const locale = useLocale();
-  const now = useNow(60_000);
   const openSheet = useUI(s => s.openSheet);
-  if (date < now.date) return null;
-  const from = date === now.date ? Math.max(480, now.minutes) : 480;
-  const windows = availableWindows(items, from, 1320).slice(0, 3);
+  const windows = calendarWindows(items, date, now);
   if (!windows.length) return null;
   return (
     <section className="card daylen-window mt-4 p-3.5 md:p-4" aria-label={t('windows.title')}>

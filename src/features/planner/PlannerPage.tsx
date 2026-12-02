@@ -11,6 +11,7 @@ import { TaskCheck } from '@/components/ui/TaskCheck';
 import { addDays, addMonths, formatDate, isSameMonth, minutesToTime, monthGrid, today, weekDates } from '@/lib/date';
 import { eventOccursOn, timelineForDay } from '@/lib/stats';
 import { cn } from '@/lib/cn';
+import { useNow } from '@/lib/hooks';
 import { DateStrip } from './DateStrip';
 import { DayTimeline } from './DayTimeline';
 import { OpenWindows } from './OpenWindows';
@@ -29,6 +30,7 @@ export default function PlannerPage() {
   const [view, setView] = useState<View>('day');
   const [selected, setSelected] = useState(today());
   const [dir, setDir] = useState(0);
+  const now = useNow(30_000);
 
   // Dots for the visible date strip / month grid (repeating events are expanded per day).
   const marks = useMemo(() => {
@@ -96,7 +98,7 @@ export default function PlannerPage() {
       {view === 'day' && (
         <>
           <DateStrip selected={selected} onSelect={select} marks={marks} />
-          <OpenWindows date={selected} items={items} />
+          <OpenWindows date={selected} items={items} now={now} />
           {unscheduled.length > 0 && (
             <section className="mt-4">
               <p className="mb-2 px-1 text-[11.5px] font-medium uppercase tracking-wider text-muted">{t('planner.unscheduled')}</p>
@@ -123,7 +125,7 @@ export default function PlannerPage() {
               className="mt-5"
             >
               {items.length === 0 && <p className="mb-4 rounded-2xl border border-dashed border-line px-4 py-3 text-center text-[12.5px] text-muted">{t('planner.empty')}</p>}
-              <DayTimeline date={selected} items={items} categories={categories} />
+              <DayTimeline date={selected} items={items} categories={categories} now={now} />
             </motion.div>
           </AnimatePresence>
         </>

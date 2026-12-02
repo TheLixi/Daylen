@@ -173,7 +173,7 @@ export function EventSheet({
         )}
         <div>
           <input
-            autoFocus={!ev}
+            data-sheet-autofocus={!ev}
             value={draft.title}
             onChange={(e) => set('title', e.target.value)}
             placeholder={t('planner.eventPlaceholder')}

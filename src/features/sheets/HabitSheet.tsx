@@ -80,7 +80,7 @@ export function HabitSheet({ open, id, defaults, onClose }: { open: boolean; id?
       >
         <div>
           <input
-            autoFocus={!habit}
+            data-sheet-autofocus={!habit}
             value={draft.name}
             onChange={(e) => {
               set('name', e.target.value);

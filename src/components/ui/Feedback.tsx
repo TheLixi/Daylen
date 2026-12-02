@@ -87,7 +87,7 @@ export function ConfirmHost() {
       {req?.body && <p className="pb-2 text-sm leading-relaxed text-muted">{req.body}</p>}
       {req?.requireText && (
         <input
-          autoFocus
+          data-sheet-autofocus="true"
           className="field mt-2 mb-2 font-mono tracking-widest"
           placeholder={req.requireText}
           value={typed}

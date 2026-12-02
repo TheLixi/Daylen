@@ -27,3 +27,9 @@ export function availableWindows(items: readonly TimeWindow[], from: number, to:
   if (end - cursor >= minLength) result.push({ start: cursor, end });
   return result;
 }
+
+/** Same three suggestions are used in the overview and the day timeline. */
+export function calendarWindows(items: readonly TimeWindow[], date: string, now: { date: string; minutes: number }): TimeWindow[] {
+  if (date < now.date) return [];
+  return availableWindows(items, date === now.date ? Math.max(480, now.minutes) : 480, 1320).slice(0, 3);
+}

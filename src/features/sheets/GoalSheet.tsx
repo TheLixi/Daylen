@@ -107,7 +107,7 @@ export function GoalSheet({ open, id, defaults, onClose }: { open: boolean; id?:
         />
         <div>
           <input
-            autoFocus={!goal}
+            data-sheet-autofocus={!goal}
             value={draft.title}
             onChange={(e) => {
               set('title', e.target.value);

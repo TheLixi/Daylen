@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertTriangle, Check, Repeat } from 'lucide-react';
+import { AlertTriangle, CalendarPlus, Check, Repeat } from 'lucide-react';
 import type { Category } from '@/data/types';
 import { useStore } from '@/store/useStore';
 import { toast, useUI } from '@/store/useUI';
 import { useT } from '@/i18n';
 import { layoutTimeline, type TimelineItem } from '@/lib/stats';
 import { minutesToTime } from '@/lib/date';
-import { useNow } from '@/lib/hooks';
+import { useReducedMotionPref } from '@/lib/hooks';
+import { calendarWindows } from '@/lib/dayRhythm';
 import { haptic } from '@/lib/device';
 import { cn } from '@/lib/cn';
 
@@ -31,9 +32,9 @@ interface DragState {
   active: boolean;
 }
 
-export function DayTimeline({ date, items, categories }: { date: string; items: TimelineItem[]; categories: Category[] }) {
+export function DayTimeline({ date, items, categories, now }: { date: string; items: TimelineItem[]; categories: Category[]; now: { date: string; minutes: number } }) {
   const t = useT();
-  const { date: todayDate, minutes } = useNow(30_000);
+  const { date: todayDate, minutes } = now;
   const openSheet = useUI((s) => s.openSheet);
   const containerRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
@@ -45,15 +46,17 @@ export function DayTimeline({ date, items, categories }: { date: string; items: 
   const laid = useMemo(() => layoutTimeline(items), [items]);
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const isToday = date === todayDate;
+  const reduced = useReducedMotionPref();
+  const windows = useMemo(() => calendarWindows(items, date, { date: todayDate, minutes }), [items, date, todayDate, minutes]);
 
-  // Scroll so the current time (or the first item / 07:00) is in view.
+  // Today keeps its now-focused opening; other days reveal the date and overview first.
   useEffect(() => {
     const scroller = containerRef.current;
     if (!scroller) return;
-    const first = items[0]?.start;
-    const target = isToday ? minutes - 90 : first !== undefined ? first - 60 : 7 * 60;
+    if (!isToday) { window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+    const target = minutes - 90;
     const top = scroller.getBoundingClientRect().top + window.scrollY + (Math.max(0, target) / 60) * HOUR - 140;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'instant' : 'smooth' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date]);
 
@@ -197,6 +200,22 @@ export function DayTimeline({ date, items, categories }: { date: string; items: 
       ))}
       <div className="absolute inset-y-0 right-0 cursor-copy" style={{ left: GUTTER }} onClick={onGridClick} aria-hidden />
 
+      {/* Open calendar windows: lightweight visual guide, never a reservation. The compact
+          button occupies only the first half hour; the rest of the gap remains editable. */}
+      {windows.map(w => (
+        <div key={w.start} className="pointer-events-none absolute right-1 z-[1] rounded-xl border border-dashed border-neon/25 bg-neon/[0.025]"
+          style={{ left: GUTTER + 6, top: (w.start / 60) * HOUR + 2, height: ((w.end - w.start) / 60) * HOUR - 4 }}>
+          <button type="button" data-window-start={minutesToTime(w.start)}
+            aria-label={t('windows.timelineAdd', { start: minutesToTime(w.start), end: minutesToTime(w.end) })}
+            className="pointer-events-auto flex h-[28px] w-full items-center gap-1.5 overflow-hidden rounded-lg px-2 text-left text-[11px] font-medium text-neon hover:bg-neon/10 focus-visible:bg-neon/10"
+            onClick={() => openSheet({ type: 'event', defaults: { date, start: minutesToTime(w.start), end: minutesToTime(Math.min(w.end, w.start + 30)) } })}>
+            <CalendarPlus size={14} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">{t('windows.timeline')}</span>
+            <span className="shrink-0 tabular-nums text-muted">{minutesToTime(w.start)}–{minutesToTime(w.end)}</span>
+          </button>
+        </div>
+      ))}
+
       {/* now line */}
       {isToday && (
         <motion.div
@@ -208,7 +227,7 @@ export function DayTimeline({ date, items, categories }: { date: string; items: 
         >
           <span className="pulse-dot h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-neon" />
           <span className="h-[2px] flex-1 -translate-y-1/2 bg-gradient-to-r from-neon via-neon to-neon/10 shadow-[0_0_12px_rgba(0,200,255,0.9)]" />
-          <span className="absolute -top-[19px] left-3 rounded-full bg-neon px-1.5 py-px text-[10px] font-semibold tabular-nums text-[#021018]">
+          <span className="absolute -top-[19px] left-3 rounded-full bg-neon px-1.5 py-px text-[10px] font-semibold tabular-nums text-on-neon">
             {minutesToTime(minutes)}
           </span>
         </motion.div>
