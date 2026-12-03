@@ -54,7 +54,7 @@ function camAt(T: number): { pos: V3; target: V3; up: V3; fov: number } {
     dist = lerp(9.6, 4.0, p);
     tg = [lerp(0.1, g[0], p), lerp(0.4, g[1], p)];
     ox = lerp(-0.6, -0.3, p);
-  } else if (T < 28.6) {
+  } else if (T < 28.15) {
     const p = EASE.inOut(clamp01((T - 26.05) / 0.95));
     th = lerp(52, 90, p);
     dist = lerp(4.0, 17.6, p);
@@ -62,7 +62,7 @@ function camAt(T: number): { pos: V3; target: V3; up: V3; fov: number } {
     ox = lerp(-0.3, 0, p);
   } else {
     // make room for the title
-    const p = EASE.inOut(clamp01((T - 28.6) / 0.7));
+    const p = EASE.inOut(clamp01((T - 28.15) / 0.65));
     th = 90;
     dist = lerp(17.6, 20.5, p);
     tg = [0, lerp(0.15, 0.85, p)];
