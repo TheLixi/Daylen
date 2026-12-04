@@ -1,0 +1,19 @@
+{
+  "appId": "com.lixidevelopment.daylen",
+  "appName": "Daylen",
+  "webDir": "dist-native",
+  "backgroundColor": "#06080D",
+  "android": {
+    "backgroundColor": "#06080D",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": { "contentInset": "never", "backgroundColor": "#06080D" },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

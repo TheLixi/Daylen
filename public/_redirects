@@ -1,0 +1,3 @@
+# Deep links into the PWA (/app/planner, /app/projects/…) are served the app shell.
+# The target lives outside /app/ so Cloudflare does not flag the rule as a loop.
+/app/*    /app-shell    200
