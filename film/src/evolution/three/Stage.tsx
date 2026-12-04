@@ -35,17 +35,27 @@ export const Cam = ({ pos, target, fov = 32, roll = 0, up }: { pos: V3; target: 
 const Settle = () => {
   const frame = useCurrentFrame();
   const advance = useThree((s) => s.advance);
+  const gl = useThree((s) => s.gl);
   useEffect(() => {
     const h = delayRender('settle composer');
+    let id2: ReturnType<typeof setTimeout> | undefined;
     const id = setTimeout(() => {
       advance(performance.now());
-      continueRender(h);
+      // Force the (software) GPU to finish this frame before the screenshot: a 1-px readback
+      // blocks until every queued draw (transmission, bloom) has landed in the drawing buffer.
+      // Without it, heavy glass frames were sometimes captured while the canvas was still blank.
+      const ctx = gl.getContext();
+      ctx.bindFramebuffer(ctx.FRAMEBUFFER, null);
+      ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, new Uint8Array(4));
+      ctx.finish();
+      id2 = setTimeout(() => continueRender(h), 0);
     }, 0);
     return () => {
       clearTimeout(id);
+      if (id2) clearTimeout(id2);
       continueRender(h);
     };
-  }, [frame, advance]);
+  }, [frame, advance, gl]);
   return null;
 };
 
