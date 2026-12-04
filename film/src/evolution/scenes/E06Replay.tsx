@@ -172,6 +172,14 @@ export const E06Replay = () => {
     labels.forEach(({ c, g, t }, i) => {
       const r = clamp01(rise(i));
       g.clearRect(0, 0, c.width, c.height);
+      // a dark glass pill behind the numbers so they stay readable over the bright columns
+      g.fillStyle = 'rgba(6,10,18,0.78)';
+      g.strokeStyle = 'rgba(103,232,249,0.45)';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.roundRect(14, 8, 356, 212, 36);
+      g.fill();
+      g.stroke();
       g.textAlign = 'center';
       g.textBaseline = 'alphabetic';
       g.font = '600 112px Geist';
@@ -255,7 +263,7 @@ export const E06Replay = () => {
               </RoundedBox>
               <Glow position={[0, h + 0.02, 0]} size={0.9 + land * 0.8} opacity={0.35 + land * 0.5} hdr={1.5} />
               {fontOk && (
-                <sprite position={[0, h + 0.42, 0]} scale={[0.86, 0.5, 1]}>
+                <sprite position={[0, h + 0.58, 0]} scale={[0.86, 0.5, 1]}>
                   <spriteMaterial map={labels[i].t} transparent opacity={clamp01((T - CUE.bars[i] - 0.1) / 0.25) * (1 - sink)} toneMapped={false} depthWrite={false} />
                 </sprite>
               )}

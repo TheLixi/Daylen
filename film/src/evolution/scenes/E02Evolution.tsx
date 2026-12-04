@@ -149,7 +149,7 @@ export const E02Evolution = () => {
 
   const cam = camera(T);
   const inO = k(T, [3.7, 4.0], [0, 1]);
-  const uiO = k(T, [4.3, 5.6], [0, 1]) * k(T, [8.2, 8.8], [1, 0]);
+  const uiO = k(T, [4.3, 5.6], [0, 1]) * k(T, [6.95, 7.45], [1, 0]);
   const uiP = EASE.out(clamp01((T - 4.0) / 3.4));
 
   // arcs locking onto the ring
@@ -251,7 +251,7 @@ export const E02Evolution = () => {
             {numerals?.map((t, i) => {
               const a = Math.PI / 2 - (i / 8) * Math.PI * 2;
               const r = 130 * (RING_R / 98);
-              const o = clamp01(dial * 8 - i);
+              const o = clamp01(dial * 8 - i) * k(T, [9.3, 9.5, 11.0, 11.4], [1, 0, 0, 1]); // clear the headline while the camera dives
               return (
                 <sprite key={i} position={[Math.cos(a) * r, Math.sin(a) * r, 0]} scale={[0.36, 0.18, 1]}>
                   <spriteMaterial map={t} transparent opacity={o} toneMapped={false} depthWrite={false} />

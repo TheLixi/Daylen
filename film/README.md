@@ -141,13 +141,19 @@ The music runs at 120 BPM (1 beat = 30 frames). Every cue lives in
 | # | Time | Scene | What happens |
 | --- | --- | --- | --- |
 | 01 | 0–4 | Awakening | A light thread through the dark and glass shards. The camera passes through a crystal pane to **LIXI DEVELOPMENT · SUNAR**. Silence, an impact, then "Her şey değişiyor." |
-| 02 | 4–13 | Evolution | The original mark assembles from four glass plates with neon cores. Real UI panels converge behind it, then **DAYLEN · THE NEXT EVOLUTION**. The D becomes the Orbit ring: ticks, numerals and the day's arcs land on the beat. The camera dives through the ring and whips around. |
-| 03 | 13–17 | Orbit | Match cut: the 3D ring hands over to the real Orbit card at the same size and position. The plans land row by row. **DAYLEN ORBIT**. |
+| 02 | 4–13 | Evolution | The original mark assembles from four glass plates with neon cores. Real UI panels converge behind it, then **DAYLEN · THE NEXT EVOLUTION**. The D becomes the Halo ring: ticks, numerals and the day's arcs land on the beat. The camera dives through the ring and whips around. |
+| 03 | 13–17 | Halo | Match cut: the 3D ring hands over to the real Halo card at the same size and position. The plans land row by row. **DAYLEN HALO**. |
 | 04 | 17–23 | Living UI | The real Today screen at 08:05, 13:20, 19:30 and 23:15. The light changes, not just the colour: sky, sun, rays, haze, stars and glare. **LIVING UI** |
 | 05 | 23–30 | Open Windows | The day's events lift off the planner as physical tiles and land back on the beat. One gap stays empty and glows. The real interaction follows: tap, sheet, "Kitap molası", Kaydet. **OPEN WINDOWS** |
 | 06 | 30–37 | Replay | The real Replay card in 3D, with layers falling into place. A glass column rises for each day, with height = completed tasks, while the card switches to that day. Then a tap, and a dive into the drop. **DAYLEN REPLAY** (labelled *örnek verilerle gösterilmiştir*) |
-| 07 | 37–42 | Masterpiece | Three devices among glass sculptures (an Orbit halo and prisms). The camera rises from between the phones to the hero shot: "Daha akıcı. / Daha kişisel. / Daha Daylen." |
+| 07 | 37–42 | Masterpiece | Three devices among glass sculptures (a Halo ring and prisms). The camera rises from between the phones to the hero shot: "Daha akıcı. / Daha kişisel. / Daha Daylen." |
 | 08 | 42–45 | Signature | The original mark, **DAYLEN**, "Her gün, senin.", **DESIGNED & DEVELOPED BY · LIXI DEVELOPMENT**, daylen.pages.dev |
+
+## Feature name in the film
+
+In the film the 24-hour ring feature is called **Daylen Halo**. The app's Revision 03 build still says "Daylen Orbit".
+- **Captures.** `orbit-card.png` and `today-orbit.png` were re-captured from the real build with only that title replaced in the DOM: `RENAME='Daylen Halo' OUT_DIR=… npm run evolution:capture`.
+- **Patching.** Changed frame ranges are re-rendered and spliced into the existing film with `scripts/render-evolution-patch.sh`.
 
 ## Real UI and data
 

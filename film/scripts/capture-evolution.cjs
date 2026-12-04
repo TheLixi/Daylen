@@ -15,7 +15,9 @@ const { chromium } = createRequire(__filename)('playwright');
 const { backup } = require('./seed-data.cjs');
 
 const BASE = process.env.BASE || 'http://localhost:4173';
-const OUT = path.join(__dirname, '..', 'public', 'evo');
+const OUT = process.env.OUT_DIR || path.join(__dirname, '..', 'public', 'evo');
+// optional feature rename for the film (e.g. RENAME='Daylen Halo'): replaces the 'Daylen Orbit' card title in the DOM
+const RENAME = process.env.RENAME || '';
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const layout = { viewport: { w: 390, h: 844, statusBar: 47, scale: 3 } };
@@ -52,6 +54,15 @@ async function openAt(ctx, iso) {
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
     locale: 'tr-TR', timezoneId: 'UTC', colorScheme: 'dark',
   });
+  if (RENAME) {
+    await ctx.addInitScript((name) => {
+      const fix = (root) => {
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.includes('Daylen Orbit')) n.nodeValue = n.nodeValue.replace('Daylen Orbit', name);
+      };
+      new MutationObserver(() => document.body && fix(document.body)).observe(document, { subtree: true, childList: true, characterData: true });
+    }, RENAME);
+  }
   let page = await openAt(ctx, '2026-12-03T10:41:00Z');
   const file = path.join(OUT, '..', 'seed-backup.json');
   fs.writeFileSync(file, JSON.stringify(backup));
@@ -200,7 +211,7 @@ async function openAt(ctx, iso) {
     detail: await box(page, replay.locator('[aria-live="polite"]')),
   };
 
-  fs.writeFileSync(path.join(__dirname, '..', 'src', 'evolution', 'ui-evo.json'), JSON.stringify(layout, null, 2));
+  fs.writeFileSync(process.env.OUT_DIR ? path.join(OUT, 'ui-evo.json') : path.join(__dirname, '..', 'src', 'evolution', 'ui-evo.json'), JSON.stringify(layout, null, 2));
   await browser.close();
   console.log('done');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -87,7 +87,7 @@ export const E03OrbitUi = () => {
       {/* the hand-over flash */}
       <AbsoluteFill style={{ background: `radial-gradient(30% 18% at 50% 50%, rgba(190,245,255,${0.5 * k(T, [13.0, 13.04, 13.4], [0, 1, 0])}), transparent 70%)`, mixBlendMode: 'screen' }} />
       <AbsoluteFill style={{ justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 105 * u }}>
-        <Label text="DAYLEN ORBIT" T={T} at={CUE.orbitLabel} out={16.05} size={52 * u} sub="Günün tamamı, tek bir halkada." />
+        <Label text="DAYLEN HALO" T={T} at={CUE.orbitLabel} out={16.05} size={52 * u} sub="Günün tamamı, tek bir halkada." />
       </AbsoluteFill>
     </AbsoluteFill>
   );
