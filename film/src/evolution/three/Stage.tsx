@@ -1,9 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { ThreeCanvas } from '@remotion/three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { ShaderPass, ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import { continueRender, delayRender, useCurrentFrame, useVideoConfig } from 'remotion';
 
@@ -59,6 +59,28 @@ const Settle = () => {
   return null;
 };
 
+/**
+ * A single NaN/Inf pixel (an over-bright half-float highlight, a degenerate normal) is smeared
+ * over the whole frame by the bloom mip chain and blacks out the canvas. Scrub them first.
+ */
+const makeSanitize = () =>
+  new ShaderPass(
+    new THREE.ShaderMaterial({
+      uniforms: { inputBuffer: { value: null } },
+      vertexShader: 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+      fragmentShader: `uniform sampler2D inputBuffer; varying vec2 vUv;
+        void main() {
+          vec4 c = texture2D(inputBuffer, vUv);
+          if (any(isnan(c)) || any(isinf(c))) c = vec4(0.0, 0.0, 0.0, 1.0);
+          gl_FragColor = min(max(c, vec4(0.0)), vec4(64.0));
+        }`,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+    'inputBuffer',
+  );
+
 /** Studio light for metal and glass: thin strip lights give clean specular lines, not blocks. */
 export const Studio = ({ intensity = 1, warm = 0 }: { intensity?: number; warm?: number }) => (
   <Environment resolution={512} frames={1}>
@@ -92,6 +114,7 @@ export const Stage = ({
   post?: boolean;
 }) => {
   const { width, height } = useVideoConfig();
+  const sanitize = useMemo(makeSanitize, []);
   return (
     <ThreeCanvas
       width={width}
@@ -107,6 +130,7 @@ export const Stage = ({
       {post && <Settle />}
       {post && (
         <EffectComposer multisampling={0}>
+          <primitive object={sanitize} />
           <Bloom mipmapBlur intensity={bloom} luminanceThreshold={threshold} luminanceSmoothing={0.18} radius={0.72} />
           {tone ? <ToneMapping mode={ToneMappingMode.AGX} /> : <Vignette eskil={false} offset={0.22} darkness={0} />}
           <Vignette eskil={false} offset={0.22} darkness={vignette} />

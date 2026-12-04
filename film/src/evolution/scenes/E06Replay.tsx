@@ -198,12 +198,11 @@ export const E06Replay = () => {
 
   const cam = camAt(T);
   const flash = k(T, [36.72, 37.0], [0, 1], EASE.in);
-  const fadeIn = k(T, [30.0, 30.08], [0, 1]);
   const lands = LAYERS.map((l, i) => (T < CUE.replayLayers[i] - 0.5 ? 0 : springAt(T - (CUE.replayLayers[i] - 0.5), 1.9, 0.55)));
   const assembled = T > CUE.replayLayers[3] + 0.6;
 
   return (
-    <AbsoluteFill style={{ background: '#000', opacity: fadeIn }}>
+    <AbsoluteFill style={{ background: '#000' }}>
       <Stage bloom={0.8} threshold={1.0} vignette={0.6}>
         <Cam pos={cam.pos} target={cam.target} up={cam.up} fov={cam.fov} />
         <Studio intensity={0.9} />
