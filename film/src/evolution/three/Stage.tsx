@@ -72,7 +72,7 @@ const makeSanitize = () =>
         void main() {
           vec4 c = texture2D(inputBuffer, vUv);
           if (any(isnan(c)) || any(isinf(c))) c = vec4(0.0, 0.0, 0.0, 1.0);
-          gl_FragColor = min(max(c, vec4(0.0)), vec4(64.0));
+          gl_FragColor = min(c, vec4(60000.0));
         }`,
       depthTest: false,
       depthWrite: false,
